@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Escape room del átomo · Química</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0B1220; --panel:#131C2E; --card:#1A2540; --line:#2C3A5A;
+  --tx:#F1F5F9; --mu:#C3CDDC; --dim:#93A1B8;
+  --i1:#FBBF24; --i1b:#3A2E0B;   /* idea 1: luz */
+  --i2:#38BDF8; --i2b:#0B2E3F;   /* idea 2: configuración */
+  --i3:#C4B5FD; --i3b:#2A2250;   /* idea 3: tabla */
+  --ok:#4ADE80; --okb:#0E3320; --ko:#FB7185; --kob:#3B1220; --hint:#FDE68A;
+  --r:16px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:17px;line-height:1.5}
+h1,h2,h3{font-family:"Space Grotesk",Inter,system-ui,sans-serif;line-height:1.2;margin:.2em 0 .4em}
+h1{font-size:1.8rem} h2{font-size:1.4rem} h3{font-size:1.12rem}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:920px;margin:0 auto;padding:16px 16px 48px}
+.top{display:flex;align-items:center;gap:10px;justify-content:space-between;margin-bottom:10px}
+.top .home{background:var(--card);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 14px}
+.muted{color:var(--mu)} .small{font-size:.9rem}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:12px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:640px){.grid2{grid-template-columns:1fr} h1{font-size:1.5rem}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600;text-align:left}
+.btn.pri{background:#2563EB;border-color:#3B82F6;color:#fff}
+.btn.full{width:100%}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:focus-visible,.opt:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.tag{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-size:.82rem;font-weight:700;border:1px solid}
+.t1{color:var(--i1);border-color:var(--i1);background:var(--i1b)}
+.t2{color:var(--i2);border-color:var(--i2);background:var(--i2b)}
+.t3{color:var(--i3);border-color:var(--i3);background:var(--i3b)}
+.src{font-size:.78rem;color:var(--dim)}
+/* opciones */
+.opts{display:grid;gap:10px;margin:12px 0}
+.opt{min-height:52px;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);text-align:left;font-size:1rem}
+.opt.sel{border-color:#60A5FA;background:#16305C}
+.opt.good{border-color:var(--ok);background:var(--okb)}
+.opt.bad{border-color:var(--ko);background:var(--kob)}
+.opt.off{opacity:.55}
+.conf{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+.conf .btn{justify-content:center;text-align:center}
+.fb{border-radius:12px;padding:12px 14px;margin-top:10px;border:1px solid}
+.fb.ok{background:var(--okb);border-color:var(--ok)}
+.fb.ko{background:var(--kob);border-color:var(--ko)}
+.fb.hint{background:#3A300B;border-color:var(--hint)}
+.fb b{display:block;margin-bottom:2px}
+/* candado */
+.lock{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dot{width:26px;height:26px;border-radius:8px;border:2px solid var(--line);display:grid;place-items:center;font-size:.8rem;font-weight:700;color:var(--dim)}
+.dot.on{background:var(--ok);border-color:var(--ok);color:#06210F}
+.dot.now{border-color:#fff;color:#fff}
+.room{display:flex;align-items:center;gap:12px;width:100%;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--card);margin:8px 0;text-align:left;min-height:64px}
+.room .ic{font-size:1.6rem;width:44px;text-align:center}
+.room .st{margin-left:auto;font-size:.85rem;font-weight:700;white-space:nowrap}
+.cfg{font-family:"Space Grotesk",Inter,sans-serif;font-size:1.05rem;letter-spacing:.2px}
+.cfg sup{font-size:.7em}
+.nuc{display:inline-flex;flex-direction:column;line-height:1;font-size:.72em;vertical-align:-0.35em;margin-right:1px;text-align:right}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.chip{min-width:64px;min-height:56px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-family:"Space Grotesk",sans-serif;font-size:1.2rem;font-weight:700;padding:6px 12px}
+.chip.used{opacity:.35}
+.seq{display:flex;gap:8px;align-items:center;flex-wrap:wrap;min-height:60px;padding:10px;border:2px dashed var(--line);border-radius:12px}
+.seq .el{font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:1.2rem;background:#16305C;border-radius:10px;padding:8px 12px}
+.reason{display:flex;gap:10px;align-items:flex-start;width:100%;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--card);margin:6px 0;text-align:left;min-height:52px}
+.reason .bx{flex:none;width:24px;height:24px;border-radius:6px;border:2px solid var(--mu);display:grid;place-items:center;font-weight:700}
+.reason.on{border-color:#60A5FA;background:#16305C}
+.reason.on .bx{background:#60A5FA;border-color:#60A5FA;color:#0B1220}
+.reason.good{border-color:var(--ok)} .reason.bad{border-color:var(--ko)}
+.model{background:#0F2A1C;border:1px solid var(--ok);border-radius:12px;padding:12px 14px;margin-top:10px}
+.model>b:first-child{display:block;margin-bottom:4px}
+.bar{height:12px;border-radius:99px;background:var(--card);border:1px solid var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#2563EB,#4ADE80)}
+.obj{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.obj:last-child{border-bottom:0}
+.pill{font-size:.8rem;font-weight:700;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.p-ok{background:var(--okb);color:var(--ok)} .p-ko{background:var(--kob);color:var(--ko)} .p-mid{background:#3A300B;color:var(--hint)} .p-no{background:var(--card);color:var(--dim)}
+.idea{border-left:6px solid;padding-left:14px}
+.idea.i1{border-color:var(--i1)} .idea.i2{border-color:var(--i2)} .idea.i3{border-color:var(--i3)}
+.ess li{margin:4px 0}
+.ex{background:var(--card);border-radius:12px;padding:10px 12px;margin-top:8px;font-size:.95rem}
+pre.parte{white-space:pre-wrap;background:var(--card);border-radius:12px;padding:12px;font-family:inherit;font-size:.95rem}
+.ptable rect{transition:fill .5s}
+.center{text-align:center}
+.big{font-size:2.6rem;font-family:"Space Grotesk",sans-serif;font-weight:700}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.boxes{display:inline-flex;gap:3px;vertical-align:middle}
+.boxes span{display:inline-grid;place-items:center;min-width:34px;height:30px;border:2px solid var(--mu);border-radius:6px;font-weight:700}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
+.pop{animation:pop .5s ease-out}
+@media (prefers-reduced-motion:reduce){.pop{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" aria-live="polite"></div>
+
+<script id="datos" type="application/json">
+{
+"app":"fyq_atomo_julia_v1",
+"alumna":"Julia",
+"examen":"2026-12-11",
+"plan":[
+ {"fecha":"2026-12-07","dia":"Lunes 7","tareas":["diag","S1"],"min":20},
+ {"fecha":"2026-12-08","dia":"Martes 8","tareas":["S2","S3"],"min":20},
+ {"fecha":"2026-12-09","dia":"Miércoles 9","tareas":["S4","S5"],"min":20},
+ {"fecha":"2026-12-10","dia":"Jueves 10","tareas":["repaso","jefe","hoja"],"min":20}
+],
+"objetivos":[
+ {"id":"O1","idea":1,"nombre":"Partículas del átomo, isótopos e iones","fuente":"págs. 22 y 40"},
+ {"id":"O2","idea":1,"nombre":"Espectros de emisión y de absorción","fuente":"pág. 23"},
+ {"id":"O3","idea":1,"nombre":"Modelo de Bohr: absorber o emitir un fotón y contar rayas","fuente":"págs. 24 y 38"},
+ {"id":"O4","idea":1,"nombre":"Modelo mecanocuántico: orbital, espín, De Broglie y Heisenberg","fuente":"pág. 25"},
+ {"id":"O5","idea":2,"nombre":"Escribir configuraciones (Möller, Pauli, Hund, abreviada)","fuente":"págs. 26-29"},
+ {"id":"O6","idea":2,"nombre":"Distinguir estado fundamental, excitado o prohibido","fuente":"págs. 27 y 31"},
+ {"id":"O7","idea":3,"nombre":"Situar un elemento en la tabla (grupo, periodo, bloque) e historia","fuente":"págs. 28-29"},
+ {"id":"O8","idea":3,"nombre":"Valencia iónica, iones e isoelectrónicos","fuente":"págs. 30 y 38"},
+ {"id":"O9","idea":3,"nombre":"Radio y carácter metálico: ordenar y justificar","fuente":"págs. 32 y 36"},
+ {"id":"O10","idea":3,"nombre":"Energía de ionización, afinidad y electronegatividad","fuente":"págs. 33-35"}
+],
+"salas":[
+ {"id":"S1","idea":1,"icono":"🔦","nombre":"El laboratorio de luz","sub":"Átomo, espectros, Bohr y orbitales","obj":["O1","O2","O3","O4"],"gens":["particulas","rayas","capacidad"],
+  "esencial":["El electrón solo puede estar en ciertos niveles: la energía está <b>cuantizada</b>.","Para <b>subir</b> de nivel absorbe un fotón; al <b>bajar</b> lo emite. La energía del fotón es la diferencia entre los dos niveles.","Por eso cada elemento da <b>rayas</b> propias: su espectro es su huella. Emisión y absorción tienen las rayas en el mismo sitio."],
+  "ejemplo":"Átomos de H excitados hasta n = 3. Saltos posibles: 3→2, 3→1 y 2→1. <b>3 rayas</b> en el espectro de emisión."},
+ {"id":"S2","idea":2,"icono":"🪜","nombre":"La escalera de Möller","sub":"Configuración electrónica","obj":["O5"],"gens":["config","abreviada","desapareados"],
+  "esencial":["<b>Mínima energía:</b> se llena siguiendo las diagonales de Möller: 1s 2s 2p 3s 3p <b>4s 3d</b> 4p 5s 4d 5p 6s…","<b>Pauli:</b> 2 electrones como máximo por orbital (s² p⁶ d¹⁰ f¹⁴).","<b>Hund:</b> en orbitales de igual energía, primero uno en cada uno (desapareados) y después se aparean."],
+  "ejemplo":"Fósforo, Z = 15: 1s² 2s² 2p⁶ 3s² 3p³ = [Ne] 3s² 3p³. Los 3p³ van ↑ ↑ ↑: <b>3 desapareados</b>. Comprueba: 2+2+6+2+3 = 15."},
+ {"id":"S3","idea":2,"icono":"🔍","nombre":"El detector","sub":"Fundamental, excitado o prohibido · iones","obj":["O6","O8"],"gens":["estado","estado","ionconfig"],
+  "esencial":["<b>Fundamental:</b> todos los electrones en el orbital de menor energía posible (el orden en que se escriba da igual).","<b>Excitado:</b> se cumplen las reglas, pero algún electrón está más arriba de lo que le toca.","<b>Prohibido:</b> rompe una regla: más de 2 en un orbital (2s³, 2p⁷) o un subnivel que no existe (2d, 3f)."],
+  "ejemplo":"1s² 2s² 2p⁵ 3s¹ → <b>excitado</b> (ese electrón debería estar en 2p). 1s² 2s³ 2p⁶ → <b>prohibido</b> (3 electrones en el 2s)."},
+ {"id":"S4","idea":3,"icono":"🗺️","nombre":"El mapa","sub":"De la configuración a la tabla","obj":["O7","O8"],"gens":["ubicar","valencia","isoelectronico","bloque"],
+  "esencial":["<b>Periodo</b> = número de la capa de valencia (el n más alto).","<b>Grupo:</b> bloque s → electrones s (1 o 2); bloque d → 2 + electrones d; bloque p → 12 + electrones p.","<b>Valencia iónica:</b> los electrones que gana o pierde para quedarse como el gas noble más próximo."],
+  "ejemplo":"Cl: [Ne] 3s² 3p⁵ → periodo 3, grupo 12 + 5 = <b>17</b>. Le falta 1 para el Ar → gana 1 → <b>Cl⁻</b>."},
+ {"id":"S5","idea":3,"icono":"⚔️","nombre":"Los tres rivales","sub":"Propiedades periódicas","obj":["O9","O10"],"gens":["orden","definicion","orden"],
+  "esencial":["Todo sale de dos fuerzas: <b>distancia al núcleo</b> (cuántas capas) y <b>carga del núcleo</b> (cuántos protones).","<b>Al bajar en un grupo:</b> más capas → electrones más lejos → átomo más grande, se arranca más fácil (EI y EN menores), más metálico.","<b>Hacia la derecha en un periodo:</b> misma capa, más protones → átomo más pequeño, EI y EN mayores, menos metálico."],
+  "ejemplo":"<b>EI</b> = energía para <u>arrancar</u> un electrón. <b>AE</b> = energía que se <u>libera al captar</u> uno. <b>EN</b> = tendencia a <u>atraer</u> los electrones de un <u>enlace</u>."}
+],
+"diag":[
+ {"id":"D1","sala":"S1","obj":"O3","fuente":"pág. 24","q":"Según Bohr, cuando un electrón pasa de una órbita interna a una más externa…","op":["absorbe un fotón con la energía exacta de la diferencia entre órbitas","emite un fotón con la energía de la diferencia entre órbitas","absorbe un fotón de cualquier energía que le llegue","no cambia su energía porque sigue siendo el mismo electrón"],"ok":0},
+ {"id":"D2","sala":"S1","obj":"O4","fuente":"pág. 25","q":"¿Qué es un orbital?","op":["La región del espacio donde es muy probable encontrar al electrón","La órbita circular fija por la que gira el electrón","Una capa del átomo donde caben hasta ocho electrones","La trayectoria exacta que sigue el electrón al moverse"],"ok":0},
+ {"id":"D3","sala":"S2","obj":"O5","fuente":"pág. 26","q":"¿Cuál es la configuración del fósforo (Z = 15)?","op":["1s² 2s² 2p⁶ 3s² 3p³","1s² 2s² 2p⁶ 3s² 3p⁵","1s² 2s² 2p⁶ 3p⁵","1s² 2s² 2p⁸ 3s² 3p¹"],"ok":0},
+ {"id":"D4","sala":"S2","obj":"O5","fuente":"pág. 25","q":"¿Por qué el 4s se llena antes que el 3d?","op":["Porque el 4s tiene menos energía que el 3d","Porque en el mismo nivel s va siempre antes que d","Porque el 3d solo se llena en los gases nobles","Porque el número 4 indica que va más cerca del núcleo"],"ok":0},
+ {"id":"D5","sala":"S3","obj":"O6","fuente":"pág. 27","q":"La configuración 1s² 2s² 2p⁵ 3s¹ corresponde a un átomo en estado…","op":["excitado","fundamental","prohibido","ionizado"],"ok":0},
+ {"id":"D6","sala":"S3","obj":"O8","fuente":"pág. 30","q":"El ion Ca²⁺ (Z = 20) tiene la configuración del…","op":["argón (Ar)","calcio neutro","kriptón (Kr)","neón (Ne)"],"ok":0},
+ {"id":"D7","sala":"S4","obj":"O7","fuente":"pág. 29","q":"El periodo de un elemento coincide con…","op":["el número de su capa de valencia (el n más alto)","el número de electrones que tiene en la capa de valencia","el número del último subnivel que se ha llenado","el número de capas que le faltan para ser gas noble"],"ok":0},
+ {"id":"D8","sala":"S4","obj":"O8","fuente":"pág. 36","q":"¿Qué ion forma el oxígeno (Z = 8)?","op":["O²⁻","O²⁺","O⁶⁺","O⁻"],"ok":0},
+ {"id":"D9","sala":"S5","obj":"O10","fuente":"pág. 33","q":"La energía de ionización es la energía que…","op":["hay que dar a un átomo gaseoso para arrancarle un electrón","cede un átomo gaseoso cuando capta un electrón","mide la tendencia a atraer los electrones de un enlace","tiene un electrón mientras gira en su órbita"],"ok":0},
+ {"id":"D10","sala":"S5","obj":"O9","fuente":"pág. 32","q":"¿Qué átomo es más grande: el sodio (Na) o el cloro (Cl)? Los dos están en el periodo 3.","op":["El Na, porque el Cl tiene más protones que atraen la misma capa","El Cl, porque tiene más electrones que ocupan más sitio","Son iguales, porque tienen el mismo número de capas","El Cl, porque tiene más masa que el sodio"],"ok":0}
+],
+"items":[
+ {"id":"A1","sala":"S1","obj":"O1","fuente":"pág. 40","q":"¿Qué tienen en común dos isótopos del mismo elemento?","op":["El número de protones (Z)","El número de neutrones","El número másico (A)","Nada: son elementos distintos"],"ok":0,
+  "pi":[null,"Si cambian los neutrones, cambia A, pero no el elemento. ¿Qué es lo que define al elemento?","A = protones + neutrones, y en los isótopos los neutrones cambian.","El elemento lo define el número de protones. ¿Cambia en los isótopos?"],
+  "exp":"Los isótopos tienen el mismo Z (son el mismo elemento) y distinto número de neutrones, por eso su A es distinto."},
+ {"id":"A2","sala":"S1","obj":"O1","fuente":"pág. 40","q":"Un catión es un átomo que…","op":["ha perdido electrones y queda con carga positiva","ha ganado electrones y queda con carga negativa","ha perdido protones y queda con carga negativa","ha ganado protones y queda con carga positiva"],"ok":0,
+  "pi":[null,"Ganar electrones (que son negativos) da carga −: eso es un anión.","Los protones del núcleo no cambian; si cambiaran, sería otro elemento.","Los protones no cambian en una reacción química: solo se mueven electrones."],
+  "exp":"Catión = perdió electrones → carga +. Anión = ganó electrones → carga −. Los protones nunca cambian."},
+ {"id":"A3","sala":"S1","obj":"O2","fuente":"pág. 23","q":"¿Cómo se obtiene el espectro de EMISIÓN de un elemento?","op":["Excitando la muestra (llama o descarga eléctrica) y analizando la luz que desprende","Iluminando la muestra con luz blanca y analizando la luz que sale de ella","Haciendo pasar la luz del Sol por un prisma de vidrio o de cuarzo","Enfriando la muestra hasta que sus átomos dejan de moverse"],"ok":0,
+  "pi":[null,"Eso es el de absorción: a la luz blanca le faltan las radiaciones que absorbe la muestra.","Así se obtiene el espectro continuo de la luz solar, no el de un elemento.","Para emitir luz, los átomos primero tienen que recibir energía."],
+  "exp":"Emisión: se da energía a la muestra y sus átomos la devuelven como luz (rayas de colores sobre fondo negro). Absorción: luz blanca que atraviesa la muestra (rayas negras)."},
+ {"id":"A4","sala":"S1","obj":"O2","fuente":"pág. 23","q":"En el espectro de absorción de un elemento, las rayas negras aparecen…","op":["en las mismas posiciones que las rayas de su espectro de emisión","en posiciones distintas de las rayas de su espectro de emisión","en las mismas posiciones para todos los elementos químicos","solo en la zona roja del espectro, la de menor energía"],"ok":0,
+  "pi":[null,"Un átomo absorbe y emite las mismas energías: los saltos entre niveles son los mismos.","Cada elemento tiene su propio espectro: por eso sirve para identificarlo.","Depende de los niveles de cada elemento, no de un color concreto."],
+  "exp":"Los espectros de emisión y de absorción de un elemento son complementarios: las rayas negras de uno coinciden con las de color del otro."},
+ {"id":"A10","sala":"S1","obj":"O2","fuente":"pág. 23","q":"¿Por qué un material tiene un color concreto cuando lo ilumina la luz del Sol?","op":["Porque absorbe parte de las radiaciones de la luz y no otras","Porque emite luz propia aunque no reciba energía","Porque refleja por igual todas las radiaciones de la luz","Porque sus átomos cambian de elemento al recibir la luz"],"ok":0,
+  "pi":[null,"Sin recibir energía, los átomos no emiten luz.","Si reflejara todo por igual, se vería blanco.","La luz mueve electrones entre niveles; no cambia el núcleo."],
+  "exp":"El material absorbe algunas radiaciones (las de sus saltos) y vemos las demás. Analizando la luz que queda se obtiene el espectro de absorción."},
+ {"id":"A5","sala":"S1","obj":"O3","fuente":"págs. 23-24","q":"¿Por qué se dice que el espectro es el «carné de identidad» de un elemento?","op":["Porque la energía de sus niveles depende de su núcleo, distinto en cada elemento","Porque cada elemento tiene un color diferente cuando se mira a simple vista","Porque cada elemento tiene una masa atómica diferente de la de los demás","Porque los electrones de cada elemento son distintos de los de los demás"],"ok":0,
+  "pi":[null,"No es el color del material: son rayas de energías concretas.","La masa no decide qué energías puede emitir el electrón.","Todos los electrones son iguales; lo que cambia es el núcleo que los atrae."],
+  "exp":"La energía de un electrón en una órbita depende de la carga del núcleo (pág. 24: Na y Al dan fotones distintos). Como cada elemento tiene un Z distinto, sus saltos y sus rayas son únicos."},
+ {"id":"A6","sala":"S1","obj":"O3","fuente":"pág. 24","q":"¿Por qué hubo que mejorar el modelo de Bohr?","op":["Porque los espectros tenían más rayas de las previstas: había subniveles","Porque el modelo de Bohr no incluía el núcleo del átomo","Porque los espectros atómicos resultaron ser continuos","Porque se vio que los átomos no tienen niveles de energía"],"ok":0,
+  "pi":[null,"El núcleo ya estaba en el modelo de Bohr.","Los espectros atómicos son de rayas, no continuos.","Los niveles siguen existiendo; lo nuevo es que se dividen en subniveles."],
+  "exp":"Al estudiar los espectros aparecieron más rayas de las que predecía Bohr (y más aún con un campo magnético). Los niveles se dividen en subniveles s, p, d, f."},
+ {"id":"A7","sala":"S1","obj":"O4","fuente":"pág. 25","q":"El principio de incertidumbre de Heisenberg dice que…","op":["no se pueden conocer a la vez y con exactitud la posición y el momento lineal del electrón","toda partícula en movimiento lleva asociada una onda","en un orbital caben como máximo dos electrones con distinto espín","los electrones ocupan primero los orbitales de menor energía"],"ok":0,
+  "pi":[null,"Ese es el principio de dualidad onda-corpúsculo de De Broglie (1923).","Ese es el principio de exclusión de Pauli.","Ese es el principio de mínima energía."],
+  "exp":"Heisenberg (1927): no se puede saber a la vez dónde está y cómo se mueve el electrón. Por eso solo se habla de la probabilidad de encontrarlo: el orbital."},
+ {"id":"A8","sala":"S1","obj":"O4","fuente":"pág. 25","q":"El espín del electrón es…","op":["una propiedad cuántica con dos valores posibles, que se dibujan ↑ y ↓","el giro que da el electrón alrededor del núcleo","la carga eléctrica negativa del electrón","el número de electrones que caben en un orbital"],"ok":0,
+  "pi":[null,"El libro dice que no tiene equivalente a nivel macroscópico: no es una vuelta.","La carga del electrón es siempre la misma; el espín puede tener dos valores.","Caben 2, y se diferencian precisamente por el espín."],
+  "exp":"El espín es una propiedad cuántica con dos valores. Dos electrones del mismo orbital tienen espines opuestos (↑↓)."},
+ {"id":"A9","sala":"S1","obj":"O3","fuente":"pág. 24","q":"En presencia de un campo magnético, el subnivel p se desdobla en…","op":["3","2","5","6"],"ok":0,
+  "pi":[null,"2 son los electrones que caben en cada orbital, no los orbitales p.","5 es el desdoblamiento de los d.","6 son los electrones que caben en un subnivel p, no sus orbitales."],
+  "exp":"p se desdobla en 3 orbitales, d en 5 y f en 7. En cada orbital caben 2 electrones."},
+
+ {"id":"B1","sala":"S2","obj":"O5","fuente":"pág. 26","q":"En un orbital caben como máximo…","op":["2 electrones con distinto espín","2 electrones con el mismo espín","8 electrones","6 electrones"],"ok":0,
+  "pi":[null,"Dos electrones del mismo orbital tienen espines opuestos (↑↓).","8 es lo que cabe en el nivel 2, no en un orbital.","6 es lo que cabe en un subnivel p (3 orbitales)."],
+  "exp":"Principio de exclusión de Pauli: 2 electrones por orbital, con espín distinto."},
+ {"id":"B2","sala":"S2","obj":"O5","fuente":"pág. 26","q":"Hay 3 electrones en los orbitales 2p. Según Hund, ¿cómo se colocan?","op":["↑ · ↑ · ↑ (uno en cada orbital, con el mismo espín)","↑↓ · ↑ · vacío (se aparean los dos primeros)","↑↓↑ en un solo orbital","↑ · ↓ · ↑ (uno en cada orbital, con espines alternos)"],"ok":0,
+  "pi":[null,"Hund: primero uno en cada orbital y solo después se aparean.","En un orbital caben como máximo 2 (Pauli).","Hund pide el máximo de electrones desapareados con el mismo espín."],
+  "exp":"Principio de máxima multiplicidad de Hund: en orbitales de la misma energía, los electrones se colocan primero de uno en uno y con el mismo espín."},
+ {"id":"B3","sala":"S2","obj":"O5","fuente":"pág. 22","q":"¿Cuántos orbitales hay en el nivel n = 2?","op":["4","2","8","3"],"ok":0,
+  "pi":[null,"Hay 2 subniveles (2s y 2p), pero el 2p tiene 3 orbitales.","8 son los electrones que caben en el nivel 2.","Te falta el orbital 2s."],
+  "exp":"Nivel 2 = 2s (1 orbital) + 2p (3 orbitales) = 4 orbitales → 8 electrones."},
+ {"id":"B4","sala":"S2","obj":"O5","fuente":"pág. 29","q":"En la configuración abreviada se escribe entre corchetes…","op":["el gas noble anterior al elemento","el gas noble siguiente al elemento","el elemento anterior en la tabla","la configuración de la capa de valencia"],"ok":0,
+  "pi":[null,"El gas noble tiene que tener menos electrones que el átomo.","Tiene que ser un gas noble: su capa está completa.","La capa de valencia es justo lo que va fuera del corchete."],
+  "exp":"Se pone el gas noble anterior y después el resto de electrones. Ejemplo: Na = [Ne] 3s¹."},
+ {"id":"B5","sala":"S2","obj":"O5","fuente":"pág. 39","q":"Según el diagrama de Möller (el criterio del libro), la configuración del Cr (Z = 24) termina en…","op":["4s² 3d⁴","4s² 4p⁴","3d⁶","4s² 3d⁶"],"ok":0,
+  "pi":[null,"Después del 4s viene el 3d, no el 4p.","Antes del 3d se llena el 4s con 2 electrones.","Cuenta: 18 (Ar) + 2 + 4 = 24."],
+  "exp":"Cr: [Ar] 4s² 3d⁴. Es lo que pone el libro (ejemplo resuelto 6) y lo que debes escribir en el examen. (En 2.º verás que en la realidad el Cr es 4s¹ 3d⁵, una excepción.)"},
+
+ {"id":"C1","sala":"S3","obj":"O6","fuente":"pág. 27","q":"1s² 2s² 2p⁶ 3s² 3p⁶ 3d⁴ 4s² (escrito agrupando por capas) corresponde a un estado…","op":["fundamental: solo está escrito agrupado por capas","excitado: el 3d aparece escrito antes que el 4s","prohibido: el 3d no puede tener 4 electrones","excitado: le faltan electrones en el 3d"],"ok":0,
+  "pi":[null,"El orden de escritura no importa: mira si cada electrón está en el orbital de menor energía posible.","En el 3d caben hasta 10: con 4 no rompe ninguna regla.","Un estado excitado tiene algún electrón más arriba de lo que le toca. ¿Pasa aquí?"],
+  "exp":"Es el ejemplo resuelto 2a del libro: se ha llenado el 4s y después parte del 3d. Está en estado fundamental aunque se escriba agrupado por capas."},
+ {"id":"C2","sala":"S3","obj":"O6","fuente":"pág. 38","q":"¿Por qué una configuración con 3f¹⁴ está prohibida?","op":["Porque no existen orbitales 3f","Porque en un subnivel f no caben 14 electrones","Porque el 3f debería ir antes que el 3d","Porque el 3f solo admite electrones desapareados"],"ok":0,
+  "pi":[null,"En un subnivel f sí caben 14, pero el nivel 3 solo tiene s, p y d.","El problema no es el orden: es que ese subnivel no existe.","Sí se pueden aparear; el problema es otro."],
+  "exp":"El nivel n tiene n tipos de subnivel: n = 1 → s; n = 2 → s, p; n = 3 → s, p, d. No hay 2d ni 3f."},
+ {"id":"C3","sala":"S3","obj":"O6","fuente":"pág. 31","q":"Un átomo excitado vuelve al estado fundamental…","op":["liberando energía en forma de fotones, que forman las rayas del espectro de emisión","absorbiendo fotones, que forman las rayas negras del espectro de absorción","perdiendo protones del núcleo hasta quedar estable","ganando electrones del exterior hasta completar su capa"],"ok":0,
+  "pi":[null,"Bajar de nivel libera energía, no la absorbe.","Los protones no cambian.","Volver al estado fundamental es mover electrones dentro del átomo, no ganarlos."],
+  "exp":"Al bajar a un nivel de menor energía, el electrón emite un fotón con la energía de la diferencia: cada salto posible da una raya."},
+ {"id":"C4","sala":"S3","obj":"O8","fuente":"pág. 38 (act. 30)","q":"El hidrógeno (1s¹) puede formar H⁻ y también H⁺. ¿Cómo es posible?","op":["Puede ganar 1 electrón (queda como el He) o perder el único que tiene","Porque tiene dos protones y puede perder uno o ninguno","Porque es un gas noble y puede ganar o perder electrones","Porque su capa 1 admite hasta ocho electrones"],"ok":0,
+  "pi":[null,"El H tiene un solo protón (Z = 1).","El H no es un gas noble: tiene la capa a medio llenar.","En la capa 1 solo hay un orbital (1s): caben 2."],
+  "exp":"Con 1s¹ le falta 1 electrón para ser como el He (→ H⁻) y, si lo pierde, se queda sin electrones (→ H⁺)."},
+ {"id":"C5","sala":"S3","obj":"O8","fuente":"pág. 38 (act. 31)","q":"El helio (1s²) tiene 2 electrones como los del grupo 2. ¿Forma iones +2 como ellos?","op":["No: su 1s² ya es una capa completa y estable, como la de un gas noble","Sí: si tiene 2 electrones de valencia, los pierde igual que el Mg","Sí, pero forma iones +1 porque solo tiene una capa","No, porque el helio no tiene electrones de valencia"],"ok":0,
+  "pi":[null,"Al Mg le conviene perderlos para quedarse como el Ne. El He ya tiene la capa 1 llena.","Su capa completa lo hace estable: no tiende a perder electrones.","Sí tiene 2 electrones en su capa de valencia (1s²)."],
+  "exp":"La capa 1 se llena con solo 2 electrones. El He ya tiene configuración de gas noble y no forma iones."},
+
+ {"id":"E1","sala":"S4","obj":"O7","fuente":"pág. 28","q":"¿Quién ordenó la tabla periódica actual por número atómico?","op":["Moseley (1914)","Mendeleiev (1870)","Döbereiner (1817)","Newlands (1863)"],"ok":0,
+  "pi":[null,"Mendeleiev ordenó por masa atómica y dejó huecos.","Döbereiner agrupó los elementos en tríadas.","Newlands propuso la ley de las octavas."],
+  "exp":"Moseley (1914) usó el número atómico. Por eso los elementos de una misma columna tienen propiedades parecidas, como había previsto Mendeleiev."},
+ {"id":"E2","sala":"S4","obj":"O7","fuente":"pág. 28","q":"¿Qué hizo Mendeleiev que resultó clave?","op":["Dejar huecos en su tabla y predecir propiedades de elementos aún sin descubrir","Ordenar todos los elementos conocidos según su número atómico","Agrupar los elementos de tres en tres según su masa atómica","Ordenar los elementos según su volumen atómico"],"ok":0,
+  "pi":[null,"Eso fue Moseley, en 1914.","Esas son las tríadas de Döbereiner.","Eso fue Lothar Meyer (1871)."],
+  "exp":"Mendeleiev (1870) ordenó por masa atómica, agrupó por propiedades y dejó huecos, prediciendo elementos que se descubrieron después."},
+ {"id":"E3","sala":"S4","obj":"O7","fuente":"pág. 29","q":"Los elementos de un mismo grupo se parecen químicamente porque…","op":["tienen la misma configuración en la capa de valencia","tienen el mismo número de capas","tienen una masa atómica parecida","tienen el mismo número de protones"],"ok":0,
+  "pi":[null,"El mismo número de capas lo tienen los de un mismo periodo.","La masa no decide cómo reacciona un átomo.","El mismo número de protones los haría el mismo elemento."],
+  "exp":"Todos los del grupo 15, por ejemplo, terminan en ns² np³. Los electrones de valencia son los responsables del comportamiento químico."},
+ {"id":"E4","sala":"S4","obj":"O8","fuente":"pág. 30","q":"¿Por qué los gases nobles no forman iones?","op":["Porque su capa de valencia ns² np⁶ ya está completa y es muy estable","Porque no tienen electrones en su capa de valencia","Porque son metales y solo forman enlaces metálicos","Porque tienen muy pocos protones en el núcleo"],"ok":0,
+  "pi":[null,"Sí tienen electrones de valencia: 8 (el He, 2).","Los gases nobles no son metales.","El Xe tiene 54 protones y tampoco forma iones."],
+  "exp":"Su valencia iónica es 0: ya tienen la configuración estable que los demás buscan al ganar o perder electrones."},
+ {"id":"E5","sala":"S4","obj":"O8","fuente":"pág. 30","q":"La valencia iónica de un elemento es…","op":["el número de electrones que gana o pierde para quedar como el gas noble más próximo","el número de electrones que tiene en su capa de valencia","el número del grupo en el que se encuentra el elemento","el número de protones que gana o pierde al formar un ion"],"ok":0,
+  "pi":[null,"No siempre coincide: el Cl tiene 7 de valencia y su valencia iónica es −1.","El grupo ayuda a deducirla, pero el Cl está en el 17 y su valencia es −1.","Los protones no se ganan ni se pierden."],
+  "exp":"Na pierde 1 → +1. Cl gana 1 → −1. Gases nobles: 0."},
+ {"id":"E6","sala":"S4","obj":"O7","fuente":"pág. 29","q":"El Sc, el Fe y el Zn pertenecen al bloque…","op":["d (metales de transición)","s","p","f (transición interna)"],"ok":0,
+  "pi":[null,"En el bloque s están los grupos 1 y 2.","El bloque p son los grupos 13 a 18.","El bloque f son los lantánidos y actínidos."],
+  "exp":"Grupos 3 a 12 = bloque d: el último electrón entra en (n−1)d."},
+
+ {"id":"F1","sala":"S5","obj":"O9","fuente":"pág. 32 (act. 11)","q":"¿Por qué disminuye el tamaño de los átomos hacia la derecha en un periodo, si tienen más electrones?","op":["Porque los electrones están en la misma capa y hay más protones que los atraen","Porque los electrones se repelen entre sí y se aprietan contra el núcleo","Porque los de la derecha tienen menos capas de electrones","Porque los electrones de la derecha tienen menos energía"],"ok":0,
+  "pi":[null,"La repulsión los separaría, no los juntaría. Piensa en el núcleo.","En un periodo todos tienen el mismo número de capas.","La clave es la carga del núcleo, que va aumentando."],
+  "exp":"Mismo número de capas + más carga positiva en el núcleo → atrae más a los electrones → átomo más pequeño."},
+ {"id":"F2","sala":"S5","obj":"O9","fuente":"pág. 39 (act. 38)","q":"¿Por qué aumenta el tamaño al bajar en un grupo?","op":["Porque cada elemento tiene una capa más: los electrones de valencia están más lejos","Porque tienen más protones, que empujan los electrones hacia fuera","Porque tienen más masa atómica","Porque tienen más electrones en la capa de valencia"],"ok":0,
+  "pi":[null,"Los protones atraen a los electrones, no los empujan.","El tamaño no depende de la masa sino de dónde están los electrones.","En un grupo todos tienen los mismos electrones de valencia."],
+  "exp":"Al bajar, aumenta el número de capas y la distancia al núcleo: el átomo es más grande."},
+ {"id":"F3","sala":"S5","obj":"O10","fuente":"pág. 34","q":"La afinidad electrónica es la energía que…","op":["cede o desprende un átomo gaseoso cuando capta un electrón","hay que dar a un átomo gaseoso para arrancarle un electrón","mide la tendencia de un átomo a atraer los electrones de un enlace","necesita un electrón para pasar a un nivel superior"],"ok":0,
+  "pi":[null,"Eso es la energía de ionización: arrancar, no captar.","Eso es la electronegatividad: habla de enlaces.","Eso es la energía de un salto entre niveles."],
+  "exp":"AE: X + e⁻ → X⁻ + AE. Es mayor en los que tienen «apetito» de electrones, como el cloro."},
+ {"id":"F4","sala":"S5","obj":"O10","fuente":"pág. 34","q":"La electronegatividad es…","op":["la tendencia de un átomo a atraer hacia sí los electrones de un enlace","la energía que se libera cuando un átomo capta un electrón","la energía que hay que dar para arrancar un electrón","la carga negativa total de los electrones de un átomo"],"ok":0,
+  "pi":[null,"Esa es la afinidad electrónica.","Esa es la energía de ionización.","No es una carga: es una tendencia y no tiene unidades."],
+  "exp":"La EN se define para átomos enlazados, no aislados. Escala de Pauling: F = 3,98 (el mayor), Cs = 0,79."},
+ {"id":"F5","sala":"S5","obj":"O10","fuente":"pág. 39 (act. 40)","q":"¿Cuál es la diferencia clave entre energía de ionización (EI) y afinidad electrónica (AE)?","op":["La EI es la energía para quitar un electrón; la AE, la que se cede al captarlo","Son la misma energía medida de dos formas distintas","La EI es la energía para captar un electrón; la AE, la de quitarlo","La EI se refiere a átomos enlazados y la AE a átomos aislados"],"ok":0,
+  "pi":[null,"No: una arranca y la otra capta.","Es al revés.","Las dos se miden en átomos aislados en estado gaseoso; la de átomos enlazados es la EN."],
+  "exp":"Se parecen (átomo gaseoso aislado, un electrón, kJ/mol), pero una es perder y la otra ganar."},
+ {"id":"F6","sala":"S5","obj":"O10","fuente":"pág. 39 (act. 42)","q":"¿Por qué los gases nobles tienen una energía de ionización muy alta?","op":["Porque su capa de valencia está completa y es muy estable: cuesta mucho arrancar un electrón","Porque son los elementos con más protones de cada grupo","Porque sus electrones de valencia están muy lejos del núcleo","Porque no tienen electrones en su capa de valencia"],"ok":0,
+  "pi":[null,"Son los de más protones de su periodo, no de su grupo. Y la clave es la capa completa.","Si estuvieran lejos, sería fácil arrancarlos.","Tienen la capa llena: ns² np⁶."],
+  "exp":"Al final de cada periodo, carga nuclear máxima y capa completa: la EI es la mayor del periodo (el He, 2372 kJ/mol)."},
+ {"id":"F7","sala":"S5","obj":"O10","fuente":"pág. 34","q":"Los gases nobles tienen electronegatividad…","op":["nula (0): el libro no les asigna valor","la más alta de la tabla","negativa, porque no atraen electrones","igual a su energía de ionización"],"ok":0,
+  "pi":[null,"La más alta es la del flúor (3,98).","La escala no tiene valores negativos.","Son magnitudes distintas: la EN no tiene unidades."],
+  "exp":"La EN mide la atracción de los electrones de un enlace. Como los gases nobles casi no forman enlaces, el libro les asigna EN nula (en 2.º verás que el Kr y el Xe forman algunos compuestos)."},
+ {"id":"F8","sala":"S5","obj":"O9","fuente":"pág. 36","q":"¿Cómo varía el carácter metálico?","op":["Aumenta al bajar en un grupo y disminuye hacia la derecha en un periodo","Aumenta hacia la derecha en un periodo y al subir en un grupo","Varía igual que la electronegatividad","Es igual en todos los elementos de un mismo periodo"],"ok":0,
+  "pi":[null,"Los metales más metálicos (Cs, Fr) están abajo a la izquierda.","Varía al revés que la electronegatividad.","En el periodo 3, el Na es metal y el Cl no metal."],
+  "exp":"Metal = tendencia a perder electrones (iones +). Es más fácil abajo a la izquierda: varía al revés que la EN."},
+ {"id":"F9","sala":"S5","obj":"O9","fuente":"pág. 39 (act. 45)","q":"El C (no metal) y el Pb (metal) están en el mismo grupo. ¿Cómo es posible?","op":["Tienen la misma capa de valencia (ns² np²), pero el Pb tiene muchas más capas y pierde electrones con facilidad","Porque el Pb y el C tienen la misma masa atómica","Porque el grupo no tiene relación con la configuración electrónica","Porque el carbono también es un metal, solo que no lo parece"],"ok":0,
+  "pi":[null,"Sus masas son muy distintas (12 y 207).","El grupo sí depende de la capa de valencia.","El C es un no metal (el diamante es aislante)."],
+  "exp":"Mismo grupo = misma capa de valencia. Pero al bajar aumentan las capas: el Pb retiene peor sus electrones y se comporta como metal."},
+ {"id":"F10","sala":"S5","obj":"O10","fuente":"pág. 34","q":"Si la diferencia de electronegatividad entre dos átomos es muy grande…","op":["pueden formar iones y dar un compuesto iónico","comparten electrones y dan un compuesto covalente","no pueden enlazarse de ninguna manera","forman siempre un enlace metálico"],"ok":0,
+  "pi":[null,"Eso pasa cuando la diferencia es pequeña o nula.","Sí se enlazan: uno le quita electrones al otro.","El enlace metálico es entre metales, con EN parecidas y bajas."],
+  "exp":"Diferencia grande → iones → compuesto iónico. Diferencia pequeña o nula → comparten electrones → covalente."}
+],
+"ordenes":[
+ {"id":"R1","prop":"radio","els":["Si","Ca","F","O","Rb","Al"],"orden":["F","O","Si","Al","Ca","Rb"],"fuente":"pág. 32 (act. 12)"},
+ {"id":"R2","prop":"EI","els":["Si","Ca","F","O","Rb","Sr"],"orden":["Rb","Sr","Ca","Si","O","F"],"fuente":"pág. 33 (act. 14)"},
+ {"id":"R3","prop":"EN","els":["Si","Ca","F","O","Rb"],"orden":["Rb","Ca","Si","O","F"],"fuente":"pág. 34 (act. 17)"},
+ {"id":"R4","prop":"AE","els":["I","F","N","O","Cl","Br"],"orden":["N","O","I","Br","F","Cl"],"fuente":"pág. 34 (act. 15)"},
+ {"id":"R5","prop":"EI","els":["H","Cs","Be","Na","N"],"orden":["Cs","Na","Be","H","N"],"fuente":"pág. 39 (act. 41)"},
+ {"id":"R6","prop":"EN","els":["H","Cs","Be","Na","N"],"orden":["Cs","Na","Be","H","N"],"fuente":"pág. 39 (act. 43)"},
+ {"id":"R7","prop":"metalico","els":["Rb","K","Al","O"],"orden":["O","Al","K","Rb"],"fuente":"pág. 37 (ejemplo)"}
+]
+}
+</script>
+
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById('datos').textContent);
+const $ = s => document.querySelector(s);
+const app = $('#app');
+
+/* ---------- Tabla de elementos (Z 1-56 + periodo 6, grupos principales) ---------- */
+const SYM = ["","H","He","Li","Be","B","C","N","O","F","Ne","Na","Mg","Al","Si","P","S","Cl","Ar","K","Ca","Sc","Ti","V","Cr","Mn","Fe","Co","Ni","Cu","Zn","Ga","Ge","As","Se","Br","Kr","Rb","Sr","Y","Zr","Nb","Mo","Tc","Ru","Rh","Pd","Ag","Cd","In","Sn","Sb","Te","I","Xe","Cs","Ba"];
+const NOM = ["","hidrógeno","helio","litio","berilio","boro","carbono","nitrógeno","oxígeno","flúor","neón","sodio","magnesio","aluminio","silicio","fósforo","azufre","cloro","argón","potasio","calcio","escandio","titanio","vanadio","cromo","manganeso","hierro","cobalto","níquel","cobre","cinc","galio","germanio","arsénico","selenio","bromo","kriptón","rubidio","estroncio","itrio","circonio","niobio","molibdeno","tecnecio","rutenio","rodio","paladio","plata","cadmio","indio","estaño","antimonio","telurio","yodo","xenón","cesio","bario"];
+const ZOF = {}; SYM.forEach((s,i)=>{ if(s) ZOF[s]=i; });
+/* Datos del libro (págs. 33-35): periodo, grupo, EI (kJ/mol), EN (Pauling) */
+const PROP = {
+ H:[1,1,1312,2.20], He:[1,18,2372,null],
+ Li:[2,1,520,0.98], Be:[2,2,899,1.57], B:[2,13,800,2.04], C:[2,14,1086,2.55], N:[2,15,1402,3.04], O:[2,16,1313,3.44], F:[2,17,1681,3.98], Ne:[2,18,2080,null],
+ Na:[3,1,496,0.93], Mg:[3,2,738,1.31], Al:[3,13,577,1.50], Si:[3,14,786,1.80], P:[3,15,1012,2.19], S:[3,16,1000,2.58], Cl:[3,17,1251,3.16], Ar:[3,18,1521,null],
+ K:[4,1,419,0.82], Ca:[4,2,590,1.00], Ga:[4,13,579,1.81], Ge:[4,14,762,2.01], As:[4,15,947,2.18], Se:[4,16,941,2.55], Br:[4,17,1140,2.96], Kr:[4,18,1351,null],
+ Rb:[5,1,403,0.82], Sr:[5,2,549,0.95], In:[5,13,558,1.78], Sn:[5,14,708,1.96], Sb:[5,15,834,2.05], Te:[5,16,869,2.1], I:[5,17,1008,2.66], Xe:[5,18,1170,null],
+ Cs:[6,1,376,0.79], Ba:[6,2,503,0.89]
+};
+const AE = {N:-7,O:141,F:328,Cl:349,Br:325,I:295};
+const NOBLE = [[2,"He"],[10,"Ne"],[18,"Ar"],[36,"Kr"],[54,"Xe"]];
+
+/* ---------- utilidades ---------- */
+const rnd = n => Math.floor(Math.random()*n);
+const pick = a => a[rnd(a.length)];
+const shuffle = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]];} return a; };
+const SUP = {"0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹","+":"⁺","-":"⁻"};
+const sup = s => String(s).split('').map(c=>SUP[c]||c).join('');
+const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmtN = x => String(x).replace('.',',');
+const ionTxt = (s,q) => s + (q===0?'':sup((Math.abs(q)===1?'':Math.abs(q)) + (q>0?'+':'-')));
+
+/* ---------- configuración electrónica (Möller estricto, criterio del libro) ---------- */
+const MOLLER = ["1s","2s","2p","3s","3p","4s","3d","4p","5s","4d","5p","6s","4f","5d","6p","7s","5f","6d","7p"];
+const CAP = {s:2,p:6,d:10,f:14};
+const LORD = {s:0,p:1,d:2,f:3};
+function fill(Z, order){ const c=[]; let r=Z; for(const o of order){ if(r<=0)break; const n=Math.min(CAP[o[1]],r); c.push([o,n]); r-=n; } return c; }
+const config = Z => fill(Z, MOLLER);
+const BYSHELL = MOLLER.slice().sort((a,b)=> (+a[0]-+b[0]) || (LORD[a[1]]-LORD[b[1]]));
+const cfgTxt = c => c.map(([o,n])=>o+sup(n)).join(' ');
+const sumE = c => c.reduce((a,[,n])=>a+n,0);
+function nobleBefore(Z){ let g=null; for(const [z,s] of NOBLE) if(z<Z) g=[z,s]; return g; }
+function abbr(Z){ const g=nobleBefore(Z); if(!g) return cfgTxt(config(Z)); const k=config(g[0]).length; return '['+g[1]+'] '+cfgTxt(config(Z).slice(k)); }
+function abbrWith(Z,g){ const k=config(g[0]).length; return '['+g[1]+'] '+cfgTxt(config(Z).slice(k)); }
+function lastSub(Z){ const c=config(Z); return c[c.length-1]; }
+function unpaired(Z){ const [o,n]=lastSub(Z); const k=CAP[o[1]]/2; return n<=k? n : 2*k-n; }
+function place(Z){ const c=config(Z); const per=Math.max(...c.map(([o])=>+o[0])); const [o,n]=c[c.length-1]; const b=o[1]; let g;
+  if(Z===2) g=18; else if(b==='s') g=n; else if(b==='p') g=12+n; else if(b==='d') g=2+n; return {per,g,b}; }
+function boxes(o,n){ const k=CAP[o[1]]/2; const a=Array(k).fill(''); for(let i=0;i<n;i++){ if(i<k) a[i]='↑'; else a[i-k]='↑↓'; } return '<span class="boxes">'+a.map(x=>'<span>'+(x||'&nbsp;')+'</span>').join('')+'</span>'; }
+
+/* ---------- generadores: cada uno devuelve un ítem verificable ---------- */
+function mk(q,opts,exp,extra){ // opts: [{t, ok, pi}]
+  const seen=new Set(); const o=[]; for(const x of opts){ if(seen.has(x.t)) continue; seen.add(x.t); o.push(x); }
+  return Object.assign({q,opts:o,exp},extra||{});
+}
+const G = {};
+G.particulas = () => {
+  const L=[["Li",7,3,0],["Cl",35,17,0],["C",12,6,0],["Fe",56,26,0],["K",39,19,0],["Na",23,11,0],["Al",27,13,0],["O",16,8,0],["Ca",40,20,0],["Mg",24,12,0],["S",32,16,0],
+           ["Cl",35,17,-1],["Na",23,11,1],["O",16,8,-2],["Ca",40,20,2],["Al",27,13,3],["Mg",24,12,2],["S",32,16,-2],["K",39,19,1]];
+  const [s,A,Z,q]=pick(L); const what=pick(q===0?["protones","neutrones","electrones"]:["electrones","electrones","neutrones","protones"]);
+  const nuc=`<span class="nuc"><span>${A}</span><span>${Z}</span></span>${s}${q?sup((Math.abs(q)===1?'':Math.abs(q))+(q>0?'+':'-')):''}`;
+  const val={protones:Z,neutrones:A-Z,electrones:Z-q}[what];
+  const cands=[[val,true,null],[Z,false,"Z son los protones. ¿Es eso lo que te piden?"],[A,false,"A cuenta protones + neutrones juntos."],[A-Z,false,"A − Z son los neutrones."],[Z+q,false,"Carga + = ha PERDIDO electrones; carga − = ha GANADO."],[A+Z,false,"No se suman A y Z: A ya incluye los protones."]];
+  const opts=[]; const used=new Set(); for(const [v,ok,pi] of cands){ if(used.has(v)) continue; used.add(v); opts.push({t:String(v),ok,pi}); if(opts.length===4) break; }
+  return mk(`¿Cuántos <b>${what}</b> tiene ${nuc}?`, opts,
+   `Protones = Z = ${Z}. Neutrones = A − Z = ${A} − ${Z} = ${A-Z}. Electrones = Z − carga = ${Z} − (${q}) = ${Z-q}.`, {obj:"O1",fuente:"pág. 22",gen:"particulas"});
+};
+G.rayas = () => {
+  const n=3+rnd(4); const ans=n*(n-1)/2;
+  const cands=[[ans,true,null],[n-1,false,"No solo saltan al nivel 1: desde cada nivel pueden bajar a cualquier nivel inferior."],[n,false,"Cuenta saltos, no niveles."],[ans+n,false,"Cuenta cada salto una sola vez: de arriba hacia abajo."],[ans-1,false,"Te falta algún salto: haz la lista completa."],[ans+1,false,"Has contado algún salto de más."]];
+  const opts=[];const used=new Set(); for(const [v,ok,pi] of cands){ if(v<1||used.has(v))continue; used.add(v); opts.push({t:String(v),ok,pi}); if(opts.length===4)break; }
+  const saltos=[]; for(let a=n;a>1;a--) for(let b=a-1;b>=1;b--) saltos.push(a+'→'+b);
+  return mk(`En una muestra de hidrógeno, el electrón de todos los átomos se ha excitado hasta el nivel <b>n = ${n}</b>. Según Bohr, ¿cuántas líneas tendrá su espectro de emisión?`, opts,
+   `Cada salto posible hacia abajo da una línea: ${saltos.join(', ')} → <b>${ans} líneas</b>. (El libro lo resuelve para n = 4: 6 líneas.)`, {obj:"O3",fuente:"pág. 38 (act. 23)",gen:"rayas"});
+};
+G.capacidad = () => {
+  if(rnd(2)){ const sub=pick(["2s","3s","2p","4p","3d","4d","4f","5p"]); const t=sub[1]; const ans=CAP[t];
+    const k=ans/2; const cands=[[ans,true,null],[k,false,"Eso es el número de orbitales: en cada uno caben 2."],[2,false,"2 caben en un orbital; el subnivel "+t+" tiene más de uno."],[8,false,"8 es lo que cabe en el nivel 2 entero."],[ans+2,false,"Orbitales: s 1, p 3, d 5, f 7. Multiplica por 2."],[ans-2,false,"Orbitales: s 1, p 3, d 5, f 7. Multiplica por 2."]];
+    const opts=[];const used=new Set(); for(const [v,ok,pi] of cands){ if(used.has(v))continue; used.add(v); opts.push({t:String(v),ok,pi}); if(opts.length===4)break; }
+    return mk(`¿Cuántos electrones caben como máximo en el subnivel <b>${sub}</b>?`, opts, `${t}: ${k} orbital${k>1?'es':''} × 2 electrones = <b>${ans}</b>.`, {obj:"O5",fuente:"págs. 22 y 26",gen:"capacidad"}); }
+  const n=2+rnd(3); const ans=2*n*n;
+  const cands=[[ans,true,null],[n*n,false,"Eso es el número de orbitales del nivel: en cada uno caben 2."],[8,false,"No todos los niveles tienen 8: el 3.º admite 18."],[2*n,false,"Suma todos sus subniveles: s, p, d…"],[ans+2,false,"Suma los electrones de cada subnivel: s², p⁶, d¹⁰, f¹⁴."],[ans-2,false,"Suma los electrones de cada subnivel: s², p⁶, d¹⁰, f¹⁴."]];
+  const opts=[];const used=new Set(); for(const [v,ok,pi] of cands){ if(used.has(v))continue; used.add(v); opts.push({t:String(v),ok,pi}); if(opts.length===4)break; }
+  const subs=["s","p","d","f"].slice(0,n).map(t=>n+t+sup(CAP[t])).join(' + ');
+  return mk(`¿Cuántos electrones caben como máximo en el nivel <b>n = ${n}</b>?`, opts, `Nivel ${n}: ${subs} = <b>${ans}</b> (${n*n} orbitales × 2).`, {obj:"O5",fuente:"pág. 22",gen:"capacidad"});
+};
+function pauliBreak(c){ const x=c.map(a=>a.slice()); const i=x.findIndex(([o,n])=>o==='2s'&&n===2); if(i<0) return null; x[i][1]=3; const L=x[x.length-1]; L[1]-=1; if(L[1]===0) x.pop(); return x; }
+G.config = () => {
+  const Z=5+rnd(52); const c=config(Z); const ok=cfgTxt(c);
+  const opts=[{t:ok,ok:true}];
+  if(Z>=19) opts.push({t:cfgTxt(fill(Z,BYSHELL)),ok:false,pi:"El 4s tiene menos energía que el 3d: se llena antes. Sigue las diagonales de Möller."});
+  const d=pick([-1,1]); opts.push({t:cfgTxt(config(Z+d)),ok:false,pi:`Suma los exponentes: tienen que dar Z = ${Z}.`});
+  const pb=pauliBreak(c); if(pb) opts.push({t:cfgTxt(pb),ok:false,pi:"En un orbital s caben como máximo 2 electrones (Pauli)."});
+  if(opts.length<4) opts.push({t:cfgTxt(config(Z-d)),ok:false,pi:`Suma los exponentes: tienen que dar Z = ${Z}.`});
+  return mk(`¿Cuál es la configuración electrónica del <b>${NOM[Z]} (${SYM[Z]}, Z = ${Z})</b>?`, opts.slice(0,4),
+   `Siguiendo Möller: <span class="cfg">${ok}</span>. Comprueba: la suma de exponentes da ${sumE(c)} = Z.`, {obj:"O5",fuente:"pág. 26",gen:"config",cfg:true});
+};
+G.abreviada = () => {
+  let Z; do{ Z=11+rnd(46); } while(NOBLE.some(n=>n[0]===Z));
+  const g=nobleBefore(Z); const gi=NOBLE.findIndex(n=>n[0]===g[0]); const ok=abbr(Z);
+  const opts=[{t:ok,ok:true}];
+  if(gi>0) opts.push({t:'['+NOBLE[gi-1][1]+'] '+ok.split('] ')[1],ok:false,pi:`El corchete es el gas noble anterior MÁS CERCANO. ¿Cuántos electrones tiene el ${NOBLE[gi-1][1]}?`});
+  if(gi<NOBLE.length-1) opts.push({t:'['+NOBLE[gi+1][1]+'] '+ok.split('] ')[1],ok:false,pi:"El gas noble del corchete tiene que tener MENOS electrones que el átomo."});
+  opts.push({t:abbrWith(Z+1,g),ok:false,pi:`Cuenta: electrones del gas noble + los de fuera = ${Z}.`});
+  opts.push({t:abbrWith(Z-1,g),ok:false,pi:`Cuenta: electrones del gas noble + los de fuera = ${Z}.`});
+  return mk(`Configuración <b>abreviada</b> del ${NOM[Z]} (${SYM[Z]}, Z = ${Z}):`, [opts[0]].concat(shuffle(opts.slice(1)).slice(0,3)),
+   `${g[1]} tiene ${g[0]} electrones; faltan ${Z-g[0]}: <span class="cfg">${ok}</span>.`, {obj:"O5",fuente:"pág. 29",gen:"abreviada",cfg:true});
+};
+G.desapareados = () => {
+  let Z,o,n; do{ Z=5+rnd(52); [o,n]=lastSub(Z); } while(o[1]==='s' && rnd(3)>0);
+  const u=unpaired(Z); const k=CAP[o[1]]/2;
+  const cands=[[u,true,null],[n,false,"No todos quedan solos: cuando hay más electrones que orbitales, algunos se aparean."],[u+1,false,`Dibuja las ${k} cajas del ${o} y coloca primero uno en cada una (Hund).`],[Math.max(0,u-1),false,`Dibuja las ${k} cajas del ${o} y coloca primero uno en cada una (Hund).`],[k,false,`${k} son las cajas (orbitales) del ${o}, no los electrones solos.`],[0,false,"Recuerda Hund: los electrones no se aparean mientras quede un orbital vacío."]];
+  const opts=[];const used=new Set(); for(const [v,ok,pi] of cands){ if(used.has(v))continue; used.add(v); opts.push({t:String(v),ok,pi}); if(opts.length===4)break; }
+  return mk(`El ${NOM[Z]} (${SYM[Z]}, Z = ${Z}) termina en <b>${o}${sup(n)}</b>. ¿Cuántos electrones desapareados tiene?`, opts,
+   `${o}${sup(n)} → ${boxes(o,n)} → <b>${u} desapareado${u===1?'':'s'}</b>.`, {obj:"O5",fuente:"pág. 26",gen:"desapareados"});
+};
+G.estado = () => {
+  const Z=6+rnd(25); const c=config(Z); const kind=pick(["fundamental","excitado","prohibido"]); let shown, exp;
+  if(kind==="fundamental"){ const grouped = c.some(([o])=>o[1]==='d') && rnd(2);
+    shown = grouped ? cfgTxt(c.slice().sort((a,b)=>(+a[0][0]-+b[0][0])||(LORD[a[0][1]]-LORD[b[0][1]]))) : cfgTxt(c);
+    exp = "Todos los electrones están en los orbitales de menor energía posible y nadie supera su capacidad." + (grouped?" Está escrito agrupado por capas, pero eso no cambia nada.":""); }
+  else if(kind==="excitado"){ const x=c.map(a=>a.slice()); const L=x[x.length-1]; const li=MOLLER.indexOf(L[0]); L[1]-=1; if(L[1]===0) x.pop();
+    let nx=MOLLER[li+1]; const j=x.findIndex(a=>a[0]===nx); if(j>=0 && x[j][1]<CAP[nx[1]]) x[j][1]+=1; else x.push([nx,1]);
+    shown=cfgTxt(x); exp=`Se cumplen Pauli y la capacidad de cada subnivel, pero un electrón está en ${nx} cuando podría estar en ${L[0]}, de menor energía.`; }
+  else { const x=c.map(a=>a.slice()); const v=pick(Z>=11?["s3","p7","d"]:["s3","d"]);
+    const last=x[x.length-1]; last[1]-=1; if(last[1]===0) x.pop();
+    if(v==="s3"){ x[1][1]=3; exp="En el 2s hay 3 electrones: en un orbital caben como máximo 2 (Pauli)."; }
+    else if(v==="p7"){ x[2][1]=7; exp="En el 2p hay 7 electrones: en un subnivel p caben como máximo 6."; }
+    else { x.splice(3,0,["2d",1]); exp="Aparece un subnivel 2d, que no existe: el nivel 2 solo tiene s y p."; }
+    shown=cfgTxt(x); }
+  const pis={fundamental:{excitado:"¿Hay algún electrón más arriba de lo que le toca? Compara con Möller.",prohibido:"¿Algún orbital tiene más de 2 electrones o aparece un subnivel que no existe (2d, 3f)?"},
+             excitado:{fundamental:"Mira bien el orden de Möller: ¿queda algún hueco de menor energía mientras hay un electrón más arriba?",prohibido:"¿Rompe alguna regla (más de 2 por orbital, subnivel inexistente)? Si no rompe ninguna, no está prohibida."},
+             prohibido:{fundamental:"Revisa cada exponente: ¿cabe ese número de electrones en ese subnivel? ¿Existe ese subnivel?",excitado:"Antes de pensar en excitado, comprueba que no se rompa ninguna regla de capacidad."}};
+  const opts=["fundamental","excitado","prohibido"].map(k=>({t:k[0].toUpperCase()+k.slice(1),ok:k===kind,pi:k===kind?null:pis[kind][k]}));
+  return mk(`<span class="cfg">${shown}</span><br>¿Esta configuración está en estado fundamental, excitado o prohibido?`, opts, exp, {obj:"O6",fuente:"págs. 27 y 31",gen:"estado",fixed:true});
+};
+const IONS=[["N",-3],["O",-2],["F",-1],["Na",1],["Mg",2],["Al",3],["P",-3],["S",-2],["Cl",-1],["K",1],["Ca",2],["Se",-2],["Br",-1],["Rb",1],["Sr",2]];
+G.ionconfig = () => {
+  const [s,q]=pick(IONS); const Z=ZOF[s]; const e=Z-q; const ok=cfgTxt(config(e));
+  const opts=[{t:ok,ok:true},{t:cfgTxt(config(Z)),ok:false,pi:"Es un ion: ya no tiene los mismos electrones que el átomo neutro."},{t:cfgTxt(config(Z+q)),ok:false,pi:"Carga + = ha PERDIDO electrones. Carga − = ha GANADO electrones."},{t:cfgTxt(config(e+(q>0?-1:1))),ok:false,pi:`Cuenta: ${Z} electrones del átomo ${q>0?'−':'+'} ${Math.abs(q)} = ${e}.`}];
+  const g=NOBLE.find(n=>n[0]===e);
+  return mk(`¿Cuál es la configuración del ion <b>${ionTxt(s,q)}</b> (Z = ${Z})?`, opts,
+   `${s} tiene ${Z} electrones; ${q>0?'pierde':'gana'} ${Math.abs(q)} → ${e} electrones: <span class="cfg">${ok}</span>${g?` = la del ${g[1]}`:''}.`, {obj:"O8",fuente:"pág. 30",gen:"ionconfig",cfg:true});
+};
+G.ubicar = () => {
+  let Z; do{ Z=3+rnd(54); } while(Z===2);
+  const {per,g,b}=place(Z); const [o,n]=lastSub(Z);
+  const opts=[{t:`Grupo ${g} · Periodo ${per}`,ok:true}];
+  if(b==='d') opts.push({t:`Grupo ${g} · Periodo ${per-1}`,ok:false,pi:"El periodo lo da el n más alto (el del s), no el del orbital d."});
+  if(b==='p') opts.push({t:`Grupo ${2+n} · Periodo ${per}`,ok:false,pi:"En el bloque p, grupo = 12 + electrones p (o 10 + electrones de valencia)."});
+  if(g<=7 && g!==per) opts.push({t:`Grupo ${per} · Periodo ${g}`,ok:false,pi:"Grupo = columna; periodo = fila (el n de la capa de valencia)."});
+  opts.push({t:`Grupo ${g} · Periodo ${per+1}`,ok:false,pi:"Periodo = n más alto que aparece en la configuración."});
+  opts.push({t:`Grupo ${g===18?17:g+1} · Periodo ${per}`,ok:false,pi:"Cuenta otra vez los electrones del último subnivel."});
+  const rule = b==='s'?`bloque s → grupo = electrones s = ${g}`: b==='p'?`bloque p → grupo = 12 + ${n} = ${g}`:`bloque d → grupo = 2 + ${n} = ${g}`;
+  return mk(`<span class="cfg">${abbr(Z)}</span><br>¿En qué grupo y periodo está este elemento?`, [opts[0]].concat(shuffle(opts.slice(1)).slice(0,3)),
+   `n más alto = ${per} → <b>periodo ${per}</b>. Último subnivel ${o}${sup(n)}: ${rule}. Es el <b>${NOM[Z]} (${SYM[Z]})</b>.`, {obj:"O7",fuente:"págs. 29 y 39",gen:"ubicar"});
+};
+G.bloque = () => {
+  const Z=pick([3,4,11,12,19,20,37,38,55,56,5,7,9,13,15,17,31,33,35,49,51,53,21,22,24,26,29,30,40,42,47,48]);
+  const {b}=place(Z<=56?Z:Z); const [o,n]=lastSub(Z);
+  const P={s:"El bloque s son los grupos 1 y 2: el último electrón entra en un s.",p:"El bloque p son los grupos 13 a 18: el último electrón entra en un p.",d:"El bloque d son los grupos 3 a 12: el último electrón entra en un d.",f:"El bloque f son los lantánidos y actínidos (periodos 6 y 7, abajo)."};
+  const opts=["s","p","d","f"].map(k=>({t:"Bloque "+k,ok:k===b,pi:k===b?null:P[k]}));
+  return mk(`¿A qué bloque pertenece el <b>${NOM[Z]} (${SYM[Z]}, Z = ${Z})</b>?`, opts, `Su configuración termina en ${o}${sup(n)} → <b>bloque ${b}</b>.`, {obj:"O7",fuente:"pág. 29",gen:"bloque",fixed:true});
+};
+G.valencia = () => {
+  const L=[["Li",1],["Na",1],["K",1],["Rb",1],["Cs",1],["Be",2],["Mg",2],["Ca",2],["Sr",2],["Ba",2],["Al",3],["Ga",3],["N",-3],["P",-3],["O",-2],["S",-2],["Se",-2],["F",-1],["Cl",-1],["Br",-1],["I",-1],["Ne",0],["Ar",0]];
+  const [s,q]=pick(L); const Z=ZOF[s]; const v=x=>x===0?"0 (no forma iones)":(x>0?'+':'−')+Math.abs(x);
+  const pool=[1,2,3,-1,-2,-3,0].filter(x=>x!==q); const alts=shuffle(pool).slice(0,3);
+  if(q!==0 && !alts.includes(-q)) alts[0]=-q;
+  const opts=[{t:v(q),ok:true}].concat(alts.map(x=>({t:v(x),ok:false,pi: x===-q?"Mira el signo: ¿le es más fácil perder electrones (→ +) o ganarlos (→ −) para llegar al gas noble más cercano?":"Cuenta cuántos electrones le sobran o le faltan para tener la capa como el gas noble más próximo."})));
+  const ve = PROP[s][1]<=2? PROP[s][1] : PROP[s][1]-10;
+  return mk(`¿Cuál es la valencia iónica del <b>${NOM[Z]} (${s})</b>?`, opts,
+   q===0?`Es un gas noble: su capa de valencia ya está completa → valencia 0.`:`Tiene ${ve} electrones de valencia. ${q>0?`Le es más fácil perder ${q}`:`Le es más fácil ganar ${-q}`} y quedarse como el gas noble más próximo → <b>${ionTxt(s,q)}</b>.`, {obj:"O8",fuente:"págs. 30 y 36",gen:"valencia"});
+};
+G.isoelectronico = () => {
+  const SETS={Ne:[["N",-3],["O",-2],["F",-1],["Na",1],["Mg",2],["Al",3]],Ar:[["P",-3],["S",-2],["Cl",-1],["K",1],["Ca",2]],Kr:[["As",-3],["Se",-2],["Br",-1],["Rb",1],["Sr",2]]};
+  const gas=pick(Object.keys(SETS)); const [s,q]=pick(SETS[gas]); const eg=ZOF[gas]; const Z=ZOF[s];
+  const wrongZ=eg-q; const cands=[[ionTxt(s,q),true,null],[ionTxt(SYM[wrongZ],q),false,`Si la carga es ${q>0?'+':'−'}, el átomo neutro ${q>0?'tenía MÁS':'tenía MENOS'} electrones que el ${gas}.`],[ionTxt(SYM[Z+1],q),false,`Cuenta: electrones del ion = Z − carga. Tiene que dar ${eg}.`],[ionTxt(SYM[Z-1],q),false,`Cuenta: electrones del ion = Z − carga. Tiene que dar ${eg}.`]];
+  const opts=cands.map(([t,ok,pi])=>({t,ok,pi}));
+  const qt=(q>0?'+':'−')+Math.abs(q);
+  return mk(`Un ion tiene carga <b>${qt}</b> y la configuración electrónica del <b>${gas}</b>. ¿De qué ion se trata?`, opts,
+   `El ${gas} tiene ${eg} electrones. ${q>0?`Si ha perdido ${q}, el átomo tenía ${eg}+${q}`:`Si ha ganado ${-q}, el átomo tenía ${eg}−${-q}`} = ${Z} electrones → Z = ${Z} → <b>${ionTxt(s,q)}</b>.`, {obj:"O8",fuente:"págs. 30 y 38 (act. 9 y 29)",gen:"isoelectronico"});
+};
+const DEFS=[
+ ["Energía de ionización","Energía que hay que dar a un átomo gaseoso para arrancarle un electrón"],
+ ["Afinidad electrónica","Energía que cede un átomo gaseoso cuando capta un electrón"],
+ ["Electronegatividad","Tendencia de un átomo a atraer hacia sí los electrones de un enlace"],
+ ["Radio atómico","Distancia entre el núcleo y los electrones más alejados de la corteza"],
+ ["Carácter metálico","Tendencia de un elemento a formar iones positivos (cationes)"]];
+const DEFPI={"Energía de ionización":"La ionización es ARRANCAR un electrón.","Afinidad electrónica":"La afinidad es CAPTAR un electrón (y desprender energía).","Electronegatividad":"La electronegatividad habla de los electrones de un ENLACE.","Radio atómico":"El radio es una distancia, no una energía.","Carácter metálico":"El carácter metálico es la tendencia a formar iones +."};
+G.definicion = () => {
+  const i=rnd(DEFS.length); const [name,def]=DEFS[i]; const others=shuffle(DEFS.filter((_,j)=>j!==i)).slice(0,3);
+  if(rnd(2)) return mk(`«${def}». ¿De qué propiedad se trata?`, [{t:name,ok:true}].concat(others.map(([n])=>({t:n,ok:false,pi:DEFPI[n]+" Relee la definición."}))), `Es la <b>${name.toLowerCase()}</b>.`, {obj:i>=3?"O9":"O10",fuente:"págs. 32-36",gen:"definicion"});
+  return mk(`¿Cuál es la definición de <b>${name.toLowerCase()}</b>?`, [{t:def,ok:true}].concat(others.map(([n,d])=>({t:d,ok:false,pi:"Esa es la definición de "+n.toLowerCase()+". "+DEFPI[name]}))), `${name}: ${def.toLowerCase()}.`, {obj:i>=3?"O9":"O10",fuente:"págs. 32-36",gen:"definicion"});
+};
+
+/* ---------- ordenar y justificar ---------- */
+const PROPN={radio:"tamaño (radio atómico)",EI:"energía de ionización",EN:"electronegatividad",metalico:"carácter metálico",AE:"afinidad electrónica"};
+const PROPO={radio:"O9",metalico:"O9",EI:"O10",EN:"O10",AE:"O10"};
+// mayor(a,b) true si a tiene más propiedad que b por la tendencia
+function trend(prop,a,b){ const [pa,ga]=PROP[a],[pb,gb]=PROP[b]; if(a===b) return null;
+  const downLeft = pa>=pb && ga<=gb; const upRight = pa<=pb && ga>=gb;
+  if(prop==='radio'||prop==='metalico'){ if(downLeft) return true; if(upRight) return false; return null; }
+  if(downLeft) return false; if(upRight) return true; return null; }
+function genChain(prop){
+  const pool=Object.keys(PROP).filter(s=>{ const [p,g]=PROP[s]; if(prop==='radio'||prop==='metalico') return s!=='H' && g!==18; if(prop==='EN') return g!==18; return true; });
+  for(let t=0;t<800;t++){ const set=shuffle(pool).slice(0,4); const sorted=set.slice().sort((a,b)=>{ const r=trend(prop,a,b); return r===null?0:(r?1:-1); });
+    let okc=true; for(let i=0;i<sorted.length&&okc;i++) for(let j=i+1;j<sorted.length;j++){ if(trend(prop,sorted[j],sorted[i])!==true){okc=false;break;} }
+    if(!okc) continue;
+    if(prop==='EI'||prop==='EN'){ const k=prop==='EI'?2:3; for(let i=1;i<sorted.length;i++) if(!(PROP[sorted[i]][k]>PROP[sorted[i-1]][k])) okc=false; }
+    if(okc) return {prop,els:shuffle(set),orden:sorted,gen:true};
+  }
+  return {prop:'radio',els:["Rb","K","Al","O"],orden:["O","Al","K","Rb"],gen:true};
+}
+const REASONS={
+ radio:{G:"Al bajar en un grupo hay más capas: los electrones de valencia están más lejos del núcleo y el átomo es más grande.",P:"Hacia la derecha en un periodo, los electrones están en la misma capa pero hay más protones que los atraen: el átomo es más pequeño."},
+ EI:{G:"Al bajar en un grupo, el electrón de valencia está más lejos del núcleo y cuesta menos arrancarlo: la EI disminuye.",P:"Hacia la derecha en un periodo hay más protones atrayendo electrones de la misma capa: cuesta más arrancarlos y la EI aumenta."},
+ EN:{G:"Al bajar en un grupo el átomo es más grande y retiene peor los electrones del enlace: la EN disminuye.",P:"Hacia la derecha en un periodo el átomo es más pequeño y tiene más carga nuclear: atrae más los electrones del enlace y la EN aumenta."},
+ metalico:{G:"Al bajar en un grupo los electrones de valencia están más lejos y se pierden con más facilidad: aumenta el carácter metálico.",P:"Hacia la derecha en un periodo cuesta más perder electrones (aumenta la EN): disminuye el carácter metálico."},
+ AE:{G:"Al bajar en un grupo el nuevo electrón entra en una capa más alejada y el núcleo lo atrae menos: la AE suele disminuir.",P:"Hacia el final del periodo hay más protones y el átomo está más cerca de la configuración de gas noble: la AE aumenta."}
+};
+const WRONGR=["Cuantos más electrones tiene un átomo, más grande es, aunque estén en la misma capa.","Al bajar en un grupo hay más protones, así que el núcleo atrae más y el átomo se hace más pequeño.","Los átomos con más masa atómica son siempre los más grandes y los que más atraen.","La energía de ionización y la afinidad electrónica miden lo mismo: lo fácil que es ganar electrones.","Hacia la derecha en un periodo hay menos capas, por eso los electrones están más cerca del núcleo."];
+function needed(o){ const ps=new Set(o.orden.map(s=>PROP[s][0])), gs=new Set(o.orden.map(s=>PROP[s][1])); const r=[]; if(ps.size>1) r.push('G'); if(gs.size>1) r.push('P'); return r; }
+function modelAnswer(o){
+  const name=PROPN[o.prop]; const r=REASONS[o.prop]; const nd=needed(o); let t=`Orden creciente de ${name}: <b>${o.orden.join(' &lt; ')}</b>. `;
+  t+=nd.map(k=>r[k]).join(' ');
+  if(o.prop==='EI'||o.prop==='EN'){ const k=o.prop==='EI'?2:3; t+=' (Datos del libro: '+o.orden.map(s=>s+' = '+fmtN(PROP[s][k])+(o.prop==='EI'?' kJ/mol':'')).join('; ')+'.)'; }
+  if(o.prop==='AE') t+=' Según los datos del libro (kJ/mol): '+o.orden.map(s=>s+' = '+AE[s]).join('; ')+'. Ojo: el cloro tiene la AE más alta de la tabla, más que el flúor, y el N la tiene negativa (excepciones que da el libro).';
+  return t;
+}
+
+/* ---------- estado y progreso (localStorage protegido) ---------- */
+const KEY=D.app;
+let S = { diag:{}, salas:{}, att:[], box:{}, jefe:[], hoja:false, ses:[] };
+function load(){ try{ const x=localStorage.getItem(KEY); if(x) S=Object.assign(S,JSON.parse(x)); }catch(e){} }
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
+load();
+function logAtt(obj,first,conf,ref){ S.att.push({o:obj,f:first?1:0,c:conf,ref,t:Date.now()}); if(!first){ S.box[ref]=1; } else if(S.box[ref]){ S.box[ref]++; if(S.box[ref]>=3) delete S.box[ref]; } save(); }
+function objStatus(id){ const a=S.att.filter(x=>x.o===id); if(!a.length) return {k:'no',t:'Sin practicar'};
+  const ok=a.filter(x=>x.f).length/a.length; const segMal=a.some(x=>!x.f&&x.c==='seguro');
+  if(a.length>=2 && ok>=0.8 && !segMal) return {k:'ok',t:'Lo domina'}; if(ok<0.6||segMal) return {k:'ko',t:'Le cuesta'}; return {k:'mid',t:'En proceso'}; }
+function salaMode(id){ const its=D.diag.filter(d=>d.sala===id); if(!its.every(d=>S.diag[d.id])) return 'completa';
+  return its.every(d=>S.diag[d.id].ok && S.diag[d.id].c==='seguro') ? 'exprés':'completa'; }
+const done = id => id==='diag'? D.diag.every(d=>S.diag[d.id]) : id==='jefe'? S.jefe.length>0 : id==='hoja'? S.hoja : id==='repaso'? Object.keys(S.box).length===0 && S.att.length>0 : !!(S.salas[id]&&S.salas[id].done);
+const taskName = id => ({diag:"Diagnóstico",repaso:"Repaso de errores",jefe:"El Jefe (simulacro)",hoja:"Tu hoja resumen"})[id] || (D.salas.find(s=>s.id===id)||{}).nombre;
+
+/* ---------- tabla periódica que se ilumina ---------- */
+function totalRetos(){ return S.att.filter(a=>a.f).length; }
+function ptable(){ const lit=Math.min(56, Math.round(totalRetos()*56/60)); // 60 aciertos = tabla completa
+  const pos=[]; for(let Z=1;Z<=56;Z++){ const {per,g}=Z===1?{per:1,g:1}:place(Z); pos.push([Z,per,g]); }
+  const w=18*26, h=6*26; let s=`<svg class="ptable" viewBox="0 0 ${w} ${h}" role="img" aria-label="Tabla periódica: ${lit} de 56 elementos iluminados" style="width:100%;max-width:560px">`;
+  for(const [Z,per,g] of pos){ const on=Z<=lit; s+=`<rect x="${(g-1)*26+1}" y="${(per-1)*26+1}" width="24" height="24" rx="5" fill="${on?'#4ADE80':'#1A2540'}" stroke="${on?'#4ADE80':'#2C3A5A'}"/><text x="${(g-1)*26+13}" y="${(per-1)*26+17}" font-size="10" text-anchor="middle" fill="${on?'#06210F':'#93A1B8'}" font-family="Space Grotesk,sans-serif" font-weight="700">${SYM[Z]}</text>`; }
+  return s+`</svg><div class="small muted">Cada acierto a la primera ilumina elementos: ${lit}/56</div>`; }
+
+/* ---------- motor de retos ---------- */
+function fromStatic(it){ return {q:esc(it.q),opts:it.op.map((t,i)=>({t:esc(t),ok:i===it.ok,pi:it.pi?it.pi[i]:null})),exp:it.exp,obj:it.obj,fuente:it.fuente,ref:it.id,fixed:/^(\d|fundamental|excitado|prohibido)/i.test(it.op[0])&&false}; }
+function fromGen(name){ const x=G[name](); x.ref='gen:'+name; return x; }
+function render(html){ app.innerHTML=html; window.scrollTo(0,0); }
+function topbar(title,tag){ return `<div class="top"><button class="home" onclick="home()" aria-label="Volver al inicio">← Inicio</button>${tag||''}</div>${title?`<h2>${title}</h2>`:''}`; }
+
+// Una ronda: lista de "pasos" (ítems MC u ordenar). cb(resultados) al final.
+function runRound(cfg){
+  let i=0; const res=[];
+  const step=()=>{ if(i>=cfg.items.length){ cfg.end(res); return; } const it=cfg.items[i]; if(it.order) showOrder(it,cfg,i,res,next); else showMC(it,cfg,i,res,next); };
+  const next=()=>{ i++; step(); };
+  step();
+}
+function lockHtml(n,i,res){ let s='<div class="lock" aria-label="Candado">🔒'; for(let k=0;k<n;k++){ const r=res[k]; s+=`<span class="dot ${r?'on':(k===i?'now':'')}" aria-hidden="true">${r?'✓':k+1}</span>`; } return s+`<span class="small muted" style="margin-left:6px">${res.length}/${n}</span></div>`; }
+function showMC(it,cfg,i,res,next){
+  const opts = it.fixed? it.opts.slice() : shuffle(it.opts);
+  let sel=null, tries=0, finished=false, conf=null;
+  const draw=(fb)=>{
+    render(`${topbar(cfg.title,cfg.tag)}${cfg.lock?lockHtml(cfg.items.length,i,res):`<div class="small muted">Pregunta ${i+1} de ${cfg.items.length}</div>`}
+    <div class="card"><div class="${it.cfg?'':''}" style="font-size:1.08rem">${it.q}</div>
+    <div class="opts" role="group" aria-label="Opciones">${opts.map((o,k)=>{ let c='opt'; if(sel===k&&!finished) c+=' sel'; if(finished){ if(o.ok) c+=' good'; else if(o._bad) c+=' bad'; else c+=' off'; } else if(o._bad) c+=' bad off';
+      return `<button class="${c}${it.cfg?' cfg':''}" ${finished||o._bad?'disabled':''} onclick="__pick(${k})">${o.t}</button>`; }).join('')}</div>
+    ${!finished?`<div class="small muted">${sel===null?'Elige una opción y después di cuánta seguridad tienes:':'¿Cuánta seguridad tienes?'}</div>
+      <div class="conf"><button class="btn" ${sel===null?'disabled':''} onclick="__go('seguro')">😎 Seguro</button><button class="btn" ${sel===null?'disabled':''} onclick="__go('dudo')">🤔 Dudo</button><button class="btn" ${sel===null?'disabled':''} onclick="__go('adivino')">🎲 Adivino</button></div>`:''}
+    ${fb||''}<div class="src">Fuente: libro, ${it.fuente}</div></div>`);
+  };
+  window.__pick=k=>{ sel=k; draw(window.__fb||''); };
+  window.__go=c=>{ if(sel===null) return; if(conf===null) conf=c; const o=opts[sel]; tries++;
+    if(o.ok){ finished=true; if(!cfg.noLog) logAtt(it.obj,tries===1,conf,it.ref); res.push({ok:tries===1,obj:it.obj,conf,ref:it.ref,q:it.q});
+      window.__fb=`<div class="fb ok"><b>${tries===1?'¡Correcto!':'Ahora sí.'}</b>${it.exp}</div><button class="btn pri full" style="margin-top:12px" onclick="__next()">Seguir →</button>`; draw(window.__fb); return; }
+    o._bad=true; sel=null;
+    if(tries===1 && !cfg.exam){ window.__fb=`<div class="fb hint"><b>💡 Pista</b>${o.pi||'Vuelve a leer el enunciado con calma.'}</div>`; draw(window.__fb); return; }
+    finished=true; if(!cfg.noLog) logAtt(it.obj,false,conf,it.ref); res.push({ok:false,obj:it.obj,conf,ref:it.ref,q:it.q});
+    window.__fb=`<div class="fb ko"><b>${cfg.exam?'No es correcta.':'Te lo explico:'}</b>${o.pi&&cfg.exam?o.pi+' ':''}${it.exp}${conf==='seguro'?'<br><b>⚠️ Estabas segura: esta va a tu lista de repaso prioritario.</b>':''}</div><button class="btn pri full" style="margin-top:12px" onclick="__next()">Seguir →</button>`; draw(window.__fb);
+  };
+  window.__next=()=>{ window.__fb=''; next(); };
+  window.__fb=''; draw();
+}
+function showOrder(it,cfg,i,res,next){
+  const o=it.data; let seq=[], phase='order', okOrder=false, picks=new Set(), conf=null;
+  const nd=needed(o); const R=REASONS[o.prop]; const correctR=nd.map(k=>R[k]);
+  const otherProp = Object.keys(REASONS).filter(p=>p!==o.prop);
+  const pool = shuffle(correctR.concat(shuffle(WRONGR).slice(0,2), [REASONS[pick(otherProp)][pick(['G','P'])]]));
+  const draw=(fb)=>{
+    const head=`${topbar(cfg.title,cfg.tag)}${cfg.lock?lockHtml(cfg.items.length,i,res):`<div class="small muted">Pregunta ${i+1} de ${cfg.items.length}</div>`}`;
+    if(phase==='order'){ render(`${head}<div class="card"><div style="font-size:1.08rem">📏 <b>Ordena de MENOR a MAYOR ${PROPN[o.prop]}</b>${o.prop==='AE'?' (usa los datos del libro)':''}. Toca los elementos en orden:</div>
+      <div class="chips">${o.els.map(s=>`<button class="chip ${seq.includes(s)?'used':''}" ${seq.includes(s)?'disabled':''} onclick="__add('${s}')" aria-label="${s}">${s}</button>`).join('')}</div>
+      <div class="seq" aria-label="Tu orden">${seq.length?seq.map(s=>`<span class="el">${s}</span>`).join('<span class="muted">&lt;</span>'):'<span class="muted small">Aquí aparece tu orden…</span>'}</div>
+      <div class="row" style="margin-top:10px"><button class="btn" onclick="__undo()" ${seq.length?'':'disabled'}>↩ Deshacer</button></div>
+      ${seq.length===o.els.length?`<div class="small muted" style="margin-top:8px">¿Cuánta seguridad tienes?</div><div class="conf"><button class="btn" onclick="__chk('seguro')">😎 Seguro</button><button class="btn" onclick="__chk('dudo')">🤔 Dudo</button><button class="btn" onclick="__chk('adivino')">🎲 Adivino</button></div>`:''}
+      ${fb||''}<div class="src">Fuente: ${o.fuente?('libro, '+o.fuente):'datos y tendencias del libro, págs. 32-36'}</div></div>`); }
+    else { render(`${head}<div class="card"><div>Tu orden: <b>${seq.join(' &lt; ')}</b> ${okOrder?'✅':'❌'}${okOrder?'':`<br>Orden correcto: <b>${o.orden.join(' &lt; ')}</b>`}</div>
+      <h3 style="margin-top:14px">🧠 Ahora justifica: ¿qué razones usarías en el examen?</h3><div class="small muted">Marca todas las que sean correctas y necesarias para ESTOS elementos.</div>
+      ${pool.map((r,k)=>{ let c='reason'; if(picks.has(k)) c+=' on'; if(phase==='done'){ if(correctR.includes(r)) c+=' good'; else if(picks.has(k)) c+=' bad'; } return `<button class="${c}" ${phase==='done'?'disabled':''} onclick="__tog(${k})"><span class="bx">${picks.has(k)?'✓':''}</span><span>${r}</span></button>`; }).join('')}
+      ${phase==='just'?`<button class="btn pri full" style="margin-top:8px" onclick="__just()" ${picks.size?'':'disabled'}>Comprobar justificación</button>`:''}
+      ${fb||''}<div class="src">Fuente: ${o.fuente?('libro, '+o.fuente):'datos y tendencias del libro, págs. 32-36'}</div></div>`); }
+  };
+  window.__add=s=>{ if(!seq.includes(s)) seq.push(s); draw(); };
+  window.__undo=()=>{ seq.pop(); draw(); };
+  window.__chk=c=>{ conf=c; okOrder = seq.join()===o.orden.join(); phase='just'; draw(); };
+  window.__tog=k=>{ picks.has(k)?picks.delete(k):picks.add(k); draw(); };
+  window.__just=()=>{ const chosen=[...picks].map(k=>pool[k]); const okJ = chosen.length===correctR.length && chosen.every(r=>correctR.includes(r));
+    phase='done'; const score=(okOrder?0.5:0)+(okJ?0.5:0); const ok=okOrder&&okJ;
+    if(!cfg.noLog) logAtt(PROPO[o.prop], ok, conf, it.ref); res.push({ok,score,obj:PROPO[o.prop],conf,ref:it.ref,q:'Ordenar por '+PROPN[o.prop]});
+    const why = !okJ ? (nd.length===2?'<br>Aquí cambian el grupo y el periodo: hacen falta las DOS razones (la del grupo y la del periodo).':nd[0]==='G'?'<br>Aquí todos están en el mismo grupo: basta la razón del grupo.':'<br>Aquí todos están en el mismo periodo: basta la razón del periodo.') : '';
+    draw(`<div class="fb ${ok?'ok':'ko'}"><b>${okOrder?'Orden ✅':'Orden ❌'} · ${okJ?'Justificación ✅':'Justificación ❌'}</b>${why}</div><div class="model"><b>📝 Respuesta modelo de examen</b>${modelAnswer(o)}</div><button class="btn pri full" style="margin-top:12px" onclick="__next()">Seguir →</button>`); };
+  window.__next=()=>next();
+  draw();
+}
+
+/* ---------- pantallas ---------- */
+function todayPlan(){ const t=new Date(); const iso=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
+  const pend=[]; for(const d of D.plan){ if(d.fecha<=iso) for(const x of d.tareas) if(!done(x)) pend.push(x); }
+  if(!pend.length){ const nx=D.plan.find(d=>d.fecha>iso); if(nx) return {pend:nx.tareas.filter(x=>!done(x)),label:'Adelanta: '+nx.dia}; const all=D.plan.flatMap(d=>d.tareas).filter(x=>!done(x)); return {pend:all,label:all.length?'Te queda':'¡Todo hecho!'}; }
+  return {pend,label:'Hoy te toca'}; }
+function go(id){ if(id==='diag') return diag(); if(id==='jefe') return jefe(); if(id==='hoja') return hoja(); if(id==='repaso') return repaso(); return sala(id); }
+function home(){
+  const tp=todayPlan(); const nBox=Object.keys(S.box).length;
+  render(`<h1>⚛️ Escape room del átomo</h1><div class="muted">Hola, ${D.alumna}. Química · unidad 1 · examen el viernes 11.</div>
+  <div class="card">${ptable()}</div>
+  <div class="card"><h3>📅 ${tp.label}</h3>${tp.pend.length?tp.pend.map(x=>`<button class="btn pri full" style="margin:6px 0" onclick="go('${x}')">${taskName(x)} →</button>`).join(''):'<div>¡Lo tienes todo hecho! Repasa tus errores o repite el Jefe.</div>'}
+   <div class="small muted">Unos 15-20 minutos al día.</div></div>
+  <button class="btn full" onclick="ideas()">💡 Las 3 ideas madre (empieza por aquí)</button>
+  <h3 style="margin-top:18px">Las salas</h3>
+  ${D.salas.map(s=>{ const st=S.salas[s.id]; const lab = st&&st.done?'🔓 Abierta':(D.diag.every(d=>S.diag[d.id])?(salaMode(s.id)==='exprés'?'⚡ Exprés':'🔒 Completa'):'🔒'); return `<button class="room" onclick="sala('${s.id}')"><span class="ic" aria-hidden="true">${s.icono}</span><span><b>${s.nombre}</b><br><span class="small muted">${s.sub}</span> <span class="tag t${s.idea}">Idea ${s.idea}</span></span><span class="st">${lab}</span></button>`; }).join('')}
+  <div class="grid2" style="margin-top:10px">
+   <button class="btn" onclick="diag()">🧪 Diagnóstico</button>
+   <button class="btn" onclick="repaso()">🔁 Repaso de errores (${nBox})</button>
+   <button class="btn" onclick="jefe()">👑 El Jefe (simulacro)</button>
+   <button class="btn" onclick="hoja()">📝 Mi hoja resumen</button>
+  </div>
+  <button class="btn full" style="margin-top:12px" onclick="panel()">📋 Progreso y parte para papá</button>`);
+}
+function ideas(){
+  render(`${topbar('💡 Las 3 ideas madre')}<p class="muted">Casi toda la unidad sale de estas tres ideas. Si las entiendes, puedes deducir el resto.</p>
+  <div class="card idea i1"><span class="tag t1">✦ Idea 1</span><h3>La energía está cuantizada → espectros</h3>
+   <svg viewBox="0 0 360 120" style="width:100%;max-width:420px" role="img" aria-label="Niveles de energía: el electrón baja de n=3 a n=2 y emite un fotón">
+    <line x1="20" y1="100" x2="200" y2="100" stroke="#FBBF24" stroke-width="3"/><text x="210" y="104" fill="#F1F5F9" font-size="13">n = 1</text>
+    <line x1="20" y1="60" x2="200" y2="60" stroke="#FBBF24" stroke-width="3"/><text x="210" y="64" fill="#F1F5F9" font-size="13">n = 2</text>
+    <line x1="20" y1="25" x2="200" y2="25" stroke="#FBBF24" stroke-width="3"/><text x="210" y="29" fill="#F1F5F9" font-size="13">n = 3</text>
+    <line x1="110" y1="28" x2="110" y2="54" stroke="#F1F5F9" stroke-width="2.5" marker-end="url(#ar)"/><path d="M120 42 q8 -8 16 0 t16 0 t16 0" stroke="#FBBF24" fill="none" stroke-width="2.5"/><text x="175" y="46" fill="#FBBF24" font-size="12">fotón</text>
+    <defs><marker id="ar" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#F1F5F9"/></marker></defs></svg>
+   <ul class="ess"><li>El electrón solo puede estar en ciertos niveles.</li><li>Al bajar emite un fotón; al subir lo absorbe. Energía del fotón = diferencia entre niveles.</li><li>→ Espectros de <b>rayas</b>, únicos para cada elemento. → Al ver más rayas, aparecieron los subniveles y el modelo de orbitales.</li></ul></div>
+  <div class="card idea i2"><span class="tag t2">⇅ Idea 2</span><h3>Tres reglas ordenan los electrones → configuración</h3>
+   <div class="cfg">1s → 2s → 2p → 3s → 3p → <b style="color:var(--i2)">4s → 3d</b> → 4p → 5s → 4d → 5p → 6s…</div>
+   <ul class="ess"><li><b>Mínima energía</b> (Möller) · <b>Pauli</b> (2 por orbital) · <b>Hund</b> (primero desapareados).</li><li>→ Si las cumple todas y nadie está más arriba de lo necesario: <b>fundamental</b>. Si alguien está más arriba: <b>excitado</b>. Si rompe una regla: <b>prohibido</b>.</li></ul></div>
+  <div class="card idea i3"><span class="tag t3">▦ Idea 3</span><h3>La capa de valencia lo decide todo → tabla y propiedades</h3>
+   <svg viewBox="0 0 360 150" style="width:100%;max-width:420px" role="img" aria-label="Flechas de tendencia en la tabla: hacia abajo a la izquierda aumentan radio y carácter metálico; hacia arriba a la derecha aumentan EI, AE y EN">
+    <rect x="20" y="10" width="220" height="130" rx="10" fill="#1A2540" stroke="#2C3A5A"/>
+    <line x1="70" y1="40" x2="70" y2="125" stroke="#C4B5FD" stroke-width="3" marker-end="url(#ar2)"/><text x="78" y="120" fill="#F1F5F9" font-size="12">más capas</text>
+    <line x1="40" y1="25" x2="225" y2="25" stroke="#38BDF8" stroke-width="3" marker-end="url(#ar3)"/><text x="100" y="45" fill="#F1F5F9" font-size="12">más protones, misma capa</text>
+    <text x="250" y="70" fill="#C4B5FD" font-size="12">↙ radio, metálico</text><text x="250" y="95" fill="#38BDF8" font-size="12">↗ EI, AE, EN</text>
+    <defs><marker id="ar2" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#C4B5FD"/></marker><marker id="ar3" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#38BDF8"/></marker></defs></svg>
+   <ul class="ess"><li>Capa de valencia → <b>periodo</b> (n) y <b>grupo</b>. Misma capa de valencia → mismo grupo → química parecida.</li><li>Ganar o perder electrones para quedar como el gas noble → <b>valencia iónica</b>.</li><li>Dos fuerzas lo explican todo: <b>distancia al núcleo</b> (capas) y <b>carga del núcleo</b> (protones).</li></ul></div>
+  <button class="btn pri full" onclick="home()">Entendido →</button>`);
+}
+function diag(){
+  const items=D.diag.map(d=>({q:esc(d.q),opts:d.op.map((t,i)=>({t:esc(t),ok:i===d.ok})),exp:'',obj:d.obj,fuente:d.fuente,ref:d.id,_d:d}));
+  render(`${topbar('🧪 Diagnóstico')}<div class="card"><p>10 preguntas rápidas, una por cada parte del tema. <b>No es un examen:</b> sirve para que cada sala se ajuste a lo que ya sabes.</p><p>Si dudas, dilo: «Dudo» o «Adivino» también cuentan como información.</p><button class="btn pri full" onclick="__startDiag()">Empezar →</button></div>`);
+  window.__startDiag=()=>runDiag(items);
+}
+function runDiag(items){ let i=0; const ord=shuffle(items);
+  const step=()=>{ if(i>=ord.length){ save(); S.ses.push({t:Date.now(),k:'diag'}); save(); return diagEnd(); } const it=ord[i]; const opts=shuffle(it.opts); let sel=null;
+    const draw=()=>render(`${topbar('🧪 Diagnóstico')}<div class="small muted">Pregunta ${i+1} de ${ord.length}</div><div class="bar" style="margin:6px 0 10px"><i style="width:${i*100/ord.length}%"></i></div>
+      <div class="card"><div style="font-size:1.08rem">${it.q}</div><div class="opts">${opts.map((o,k)=>`<button class="opt ${sel===k?'sel':''}" onclick="__p(${k})">${o.t}</button>`).join('')}</div>
+      <div class="small muted">¿Cuánta seguridad tienes?</div><div class="conf"><button class="btn" ${sel===null?'disabled':''} onclick="__c('seguro')">😎 Seguro</button><button class="btn" ${sel===null?'disabled':''} onclick="__c('dudo')">🤔 Dudo</button><button class="btn" ${sel===null?'disabled':''} onclick="__c('adivino')">🎲 Adivino</button></div></div>`);
+    window.__p=k=>{sel=k;draw();}; window.__c=c=>{ const ok=opts[sel].ok; S.diag[it.ref]={ok,c}; S.att.push({o:it.obj,f:ok?1:0,c,ref:it.ref,t:Date.now(),d:1}); if(!ok) S.box[it.ref]=1; save(); i++; step(); };
+    draw(); };
+  step(); }
+function diagEnd(){
+  render(`${topbar('🧪 Resultado del diagnóstico')}<div class="card"><p>Así se van a abrir las salas:</p>
+  ${D.salas.map(s=>`<div class="obj"><span style="font-size:1.4rem">${s.icono}</span><span><b>${s.nombre}</b></span><span class="pill ${salaMode(s.id)==='exprés'?'p-ok':'p-mid'}" style="margin-left:auto">${salaMode(s.id)==='exprés'?'⚡ Exprés (ya lo sabes)':'🔒 Completa'}</span></div>`).join('')}
+  <p class="small muted">Las que fallaste o en las que dudaste van completas. Las que acertaste con seguridad, en versión corta.</p>
+  <button class="btn pri full" onclick="ideas()">Siguiente: las 3 ideas madre →</button></div>`); }
+function sala(id){
+  const s=D.salas.find(x=>x.id===id); const mode=salaMode(id);
+  render(`${topbar('',`<span class="tag t${s.idea}">Idea ${s.idea}</span>`)}<h2>${s.icono} ${s.nombre}</h2><div class="muted">${s.sub} · versión <b>${mode}</b></div>
+  <div class="card idea i${s.idea}"><h3>Lo esencial</h3><ul class="ess">${s.esencial.map(e=>`<li>${e}</li>`).join('')}</ul><div class="ex">🧩 <b>Ejemplo resuelto:</b> ${s.ejemplo}</div></div>
+  <div class="card"><p>Cada reto que aciertes abre un cerrojo del candado. Si fallas, recibes una pista y otro intento.</p><button class="btn pri full" onclick="__startSala('${id}')">Entrar en la sala →</button></div>`);
+}
+window.__startSala=id=>{
+  const s=D.salas.find(x=>x.id===id); const mode=salaMode(id); const st=shuffle(D.items.filter(it=>it.sala===id));
+  const nS = mode==='exprés'?2:Math.min(4,st.length); const nG = mode==='exprés'?1:s.gens.length;
+  const items = st.slice(0,nS).map(fromStatic).concat(s.gens.slice(0,nG).map(g=> g==='orden'? ordItem(genChain(pick(['radio','EI','EN','metalico']))) : fromGen(g)));
+  runRound({title:`${s.icono} ${s.nombre}`,tag:`<span class="tag t${s.idea}">Idea ${s.idea}</span>`,lock:true,items:shuffle(items),end:res=>{
+    S.salas[id]={done:true,t:Date.now(),ok:res.filter(r=>r.ok).length,n:res.length}; S.ses.push({t:Date.now(),k:id}); save();
+    render(`${topbar('')}<div class="card center pop"><div class="big">🔓</div><h2>¡Sala abierta!</h2><p>${res.filter(r=>r.ok).length} de ${res.length} a la primera.</p>${res.some(r=>!r.ok)?`<p class="small muted">Los fallos ya están en tu «Repaso de errores».</p>`:''}<button class="btn pri full" onclick="home()">Volver al mapa →</button></div>`); }});
+};
+function ordItem(o){ return {order:true,data:o,ref:o.id||('gen:orden-'+o.prop),obj:PROPO[o.prop]}; }
+function repaso(){
+  const refs=Object.keys(S.box); if(!refs.length) return render(`${topbar('🔁 Repaso de errores')}<div class="card">No tienes errores pendientes. ¡Bien! Si quieres más práctica, entra en cualquier sala: los retos cambian cada vez.</div>`);
+  const items=refs.slice(0,8).map(r=>{ if(r.startsWith('gen:orden')) return ordItem(genChain(r.split('-')[1]||'radio')); if(r.startsWith('gen:')) return fromGen(r.slice(4));
+    const it=D.items.find(x=>x.id===r); if(it) return fromStatic(it); const d=D.diag.find(x=>x.id===r); if(d){ const st=D.items.find(x=>x.obj===d.obj); return st?fromStatic(st):null; } const o=D.ordenes.find(x=>x.id===r); return o?ordItem(Object.assign({},o,{els:shuffle(o.els)})):null; }).filter(Boolean);
+  refs.slice(0,8).forEach(r=>{ if(r.startsWith('D')) delete S.box[r]; }); save();
+  runRound({title:'🔁 Repaso de errores',lock:false,items,end:res=>{ S.ses.push({t:Date.now(),k:'repaso'}); save(); render(`${topbar('')}<div class="card center pop"><h2>Repaso hecho</h2><p>${res.filter(r=>r.ok).length} de ${res.length} bien a la primera. Lo que aciertes 2 veces seguidas sale de la lista.</p><button class="btn pri full" onclick="home()">Volver →</button></div>`); }});
+}
+function jefe(){
+  render(`${topbar('👑 El Jefe')}<div class="card"><p>Mini simulacro de 10 preguntas como las de las actividades finales del libro. Sin pistas: cuenta como un examen.</p><p class="small muted">Las de «ordena y justifica» valen 0,5 por el orden + 0,5 por la justificación.</p><button class="btn pri full" onclick="__startJefe()">Enfrentarse al Jefe →</button></div>`);
+  window.__startJefe=()=>{
+    const ords=shuffle(D.ordenes).slice(0,2).map(o=>ordItem(Object.assign({},o,{els:shuffle(o.els)}))); ords.push(ordItem(genChain(pick(['radio','EI','EN','metalico']))));
+    const weak=D.objetivos.filter(o=>objStatus(o.id).k!=='ok').map(o=>o.id);
+    const gens=["rayas","config","estado","ubicar","ionconfig","isoelectronico","abreviada","valencia","desapareados"];
+    let pool=shuffle(D.items.filter(it=>weak.includes(it.obj))).slice(0,3).map(fromStatic);
+    pool=pool.concat(shuffle(gens).slice(0,7-pool.length).map(fromGen));
+    runRound({title:'👑 El Jefe',lock:false,exam:true,items:shuffle(ords.concat(pool)),end:res=>{
+      const nota=res.reduce((a,r)=>a+(r.score!==undefined?r.score:(r.ok?1:0)),0);
+      S.jefe.push({t:Date.now(),nota}); S.ses.push({t:Date.now(),k:'jefe'}); save();
+      render(`${topbar('')}<div class="card center pop"><div class="big">${fmtN(nota)}/10</div><h2>${nota>=8?'¡Jefe derrotado! 👑':nota>=5?'Aprobado: casi lo tienes':'Te ha ganado esta vez'}</h2>
+      <p class="small muted">Lo que has fallado ya está en «Repaso de errores».</p></div>
+      <div class="card"><h3>Revisa</h3>${res.map(r=>`<div class="obj"><span>${r.ok?'✅':'❌'}</span><span class="small">${r.q.replace(/<[^>]+>/g,'').slice(0,110)}</span></div>`).join('')}</div>
+      <button class="btn pri full" onclick="home()">Volver →</button>`); }});
+  };
+}
+function hoja(){
+  render(`${topbar('📝 Tu hoja resumen')}<div class="card"><p>El jueves, sin mirar el libro, completa a mano tu hoja de UNA página (papá tiene la plantilla para imprimir). Hacerla también es estudiar.</p>
+  <ol class="ess">
+   <li><b>Idea 1 (luz):</b> ¿qué pasa cuando un electrón sube o baja de nivel? Dibuja los niveles y cuenta las rayas desde n = 4.</li>
+   <li><b>Idea 2 (configuración):</b> escribe el diagrama de Möller de memoria y las 3 reglas con un ejemplo de cada una. Pon un ejemplo de estado excitado y otro de prohibido.</li>
+   <li><b>Idea 3 (tabla):</b> dibuja la tabla con dos flechas: hacia dónde aumentan el radio y el carácter metálico, y hacia dónde la EI, la AE y la EN. Al lado, la razón de cada flecha.</li>
+   <li><b>Mis trampas:</b> apunta tus 3 errores más repetidos (están en «Progreso»).</li></ol>
+  <p class="small muted">Después compárala con «Las 3 ideas madre» y corrige en otro color.</p>
+  <button class="btn pri full" onclick="S.hoja=true;save();home()">${S.hoja?'✅ Ya la hice':'Ya la he hecho ✓'}</button></div>`);
+}
+function parteText(){
+  const ok=[],ko=[],mid=[]; for(const o of D.objetivos){ const s=objStatus(o.id); if(s.k==='ok') ok.push(o.nombre); else if(s.k==='ko') ko.push(o.nombre); else if(s.k==='mid') mid.push(o.nombre); }
+  const segMal=S.att.filter(a=>!a.f&&a.c==='seguro').length; const tp=todayPlan(); const jf=S.jefe.length?S.jefe[S.jefe.length-1].nota:null;
+  const t=new Date(); const fecha=t.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'numeric'});
+  let s=`📋 Parte de ${D.alumna} · Química (${fecha})\n`;
+  s+=`\n✅ Lo domina: ${ok.length?ok.join('; '):'todavía nada confirmado'}`;
+  s+=`\n⚠️ Le cuesta: ${ko.length?ko.join('; '):'nada por ahora'}`;
+  if(mid.length) s+=`\n🔄 En proceso: ${mid.join('; ')}`;
+  if(segMal) s+=`\n❗ Errores en los que estaba segura: ${segMal} (son los más importantes de repasar)`;
+  s+=`\n🔁 Errores pendientes de repaso: ${Object.keys(S.box).length}`;
+  if(jf!==null) s+=`\n👑 Último simulacro: ${fmtN(jf)}/10`;
+  const tom=localISO(new Date(Date.now()+864e5));
+  let m=D.plan.filter(d=>d.fecha<=tom).flatMap(d=>d.tareas).filter(x=>!done(x));
+  if(!m.length){ const nx=D.plan.find(d=>d.fecha>tom); m=nx?nx.tareas.filter(x=>!done(x)):[]; }
+  s+=`\n➡️ Mañana: ${m.length?m.map(taskName).join(', '):'repasar sus errores y descansar'} (15-20 min)`;
+  return s; }
+function localISO(t){ return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0'); }
+function panel(){
+  const txt=parteText(); const enc=encodeURIComponent(txt);
+  render(`${topbar('📋 Progreso y parte')}<div class="card"><h3>Por objetivo</h3>${D.objetivos.map(o=>{ const s=objStatus(o.id); return `<div class="obj"><span class="tag t${o.idea}">${o.idea}</span><span class="small">${o.nombre}</span><span class="pill p-${s.k}" style="margin-left:auto">${s.k==='ok'?'✅ ':s.k==='ko'?'⚠️ ':s.k==='mid'?'🔄 ':''}${s.t}</span></div>`; }).join('')}</div>
+  <div class="card"><h3>Parte para papá</h3><pre class="parte">${esc(txt)}</pre>
+   <div class="grid2"><a class="btn pri" href="https://wa.me/?text=${enc}" target="_blank" rel="noopener">📲 Enviar por WhatsApp</a><button class="btn" onclick="__copy()">📋 Copiar texto</button></div><div id="cp" class="small muted"></div></div>
+  <details class="card"><summary>Opciones</summary><p class="small muted">Borrar el progreso guardado en esta tablet.</p><button class="btn" onclick="if(confirmReset())home()">Borrar progreso</button></details>`);
+  window.__copy=()=>{ try{ navigator.clipboard.writeText(txt).then(()=>{$('#cp').textContent='Copiado ✓';},()=>{$('#cp').textContent='No se pudo copiar: mantén pulsado el texto.';}); }catch(e){ $('#cp').textContent='No se pudo copiar: mantén pulsado el texto.'; } };
+}
+let resetArm=false;
+function confirmReset(){ if(!resetArm){ resetArm=true; const b=document.querySelector('details .btn'); if(b) b.textContent='Pulsa otra vez para confirmar'; return false; } S={diag:{},salas:{},att:[],box:{},jefe:[],hoja:false,ses:[]}; save(); resetArm=false; return true; }
+
+/* exponer para pruebas */
+window.__T={G,config,abbr,place,unpaired,genChain,trend,D,needed,REASONS};
+home();
+</script>
+</body>
+</html>
