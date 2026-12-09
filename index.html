@@ -110,7 +110,7 @@ pre.parte{white-space:pre-wrap;background:var(--card);border-radius:12px;padding
  {"fecha":"2026-12-07","dia":"Lunes 7","tareas":["diag","S1"],"min":20},
  {"fecha":"2026-12-08","dia":"Martes 8","tareas":["S2","S3"],"min":20},
  {"fecha":"2026-12-09","dia":"Miércoles 9","tareas":["S4","S5"],"min":20},
- {"fecha":"2026-12-10","dia":"Jueves 10","tareas":["repaso","jefe","hoja"],"min":20}
+ {"fecha":"2026-12-10","dia":"Jueves 10","tareas":["S6","repaso","jefe","hoja"],"min":25}
 ],
 "objetivos":[
  {"id":"O1","idea":1,"nombre":"Partículas del átomo, isótopos e iones","fuente":"págs. 22 y 40"},
@@ -122,7 +122,8 @@ pre.parte{white-space:pre-wrap;background:var(--card);border-radius:12px;padding
  {"id":"O7","idea":3,"nombre":"Situar un elemento en la tabla (grupo, periodo, bloque) e historia","fuente":"págs. 28-29"},
  {"id":"O8","idea":3,"nombre":"Valencia iónica, iones e isoelectrónicos","fuente":"págs. 30 y 38"},
  {"id":"O9","idea":3,"nombre":"Radio y carácter metálico: ordenar y justificar","fuente":"págs. 32 y 36"},
- {"id":"O10","idea":3,"nombre":"Energía de ionización, afinidad y electronegatividad","fuente":"págs. 33-35"}
+ {"id":"O10","idea":3,"nombre":"Energía de ionización, afinidad y electronegatividad","fuente":"págs. 33-35"},
+ {"id":"O11","idea":3,"nombre":"Tamaño de los iones y excepciones (datos del libro)","fuente":"págs. 33-34 y 39"}
 ],
 "salas":[
  {"id":"S1","idea":1,"icono":"🔦","nombre":"El laboratorio de luz","sub":"Átomo, espectros, Bohr y orbitales","obj":["O1","O2","O3","O4"],"gens":["particulas","rayas","capacidad"],
@@ -139,7 +140,10 @@ pre.parte{white-space:pre-wrap;background:var(--card);border-radius:12px;padding
   "ejemplo":"Cl: [Ne] 3s² 3p⁵ → periodo 3, grupo 12 + 5 = <b>17</b>. Le falta 1 para el Ar → gana 1 → <b>Cl⁻</b>."},
  {"id":"S5","idea":3,"icono":"⚔️","nombre":"Los tres rivales","sub":"Propiedades periódicas","obj":["O9","O10"],"gens":["orden","definicion","orden"],
   "esencial":["Todo sale de dos fuerzas: <b>distancia al núcleo</b> (cuántas capas) y <b>carga del núcleo</b> (cuántos protones).","<b>Al bajar en un grupo:</b> más capas → electrones más lejos → átomo más grande, se arranca más fácil (EI y EN menores), más metálico.","<b>Hacia la derecha en un periodo:</b> misma capa, más protones → átomo más pequeño, EI y EN mayores, menos metálico."],
-  "ejemplo":"<b>EI</b> = energía para <u>arrancar</u> un electrón. <b>AE</b> = energía que se <u>libera al captar</u> uno. <b>EN</b> = tendencia a <u>atraer</u> los electrones de un <u>enlace</u>."}
+  "ejemplo":"<b>EI</b> = energía para <u>arrancar</u> un electrón. <b>AE</b> = energía que se <u>libera al captar</u> uno. <b>EN</b> = tendencia a <u>atraer</u> los electrones de un <u>enlace</u>."},
+ {"id":"S6","idea":3,"icono":"🕳️","nombre":"La sala oculta","sub":"Tamaño de los iones y excepciones","obj":["O11"],"gens":["radioion","ionvsatom"],
+  "esencial":["<b>Catión</b> (perdió electrones) → <b>más pequeño</b> que su átomo: suele perder la última capa.","<b>Anión</b> (ganó electrones) → <b>más grande</b> que su átomo: más electrones que se repelen con los mismos protones.","<b>Isoelectrónicos</b> (mismos electrones): el que tiene <b>más protones</b> es el <b>más pequeño</b>.","<b>Excepciones del libro:</b> EI de Mg (738) > Al (577) y N (1402) > O (1313). AE: Cl (349) > F (328) y S (200) > O (141). Si te dan los datos, ordena con los datos."],
+  "ejemplo":"Na⁺, Mg²⁺ y Al³⁺ tienen 10 electrones, como el Ne. Protones: 11, 12 y 13 → <b>Al³⁺ &lt; Mg²⁺ &lt; Na⁺</b>."}
 ],
 "diag":[
  {"id":"D1","sala":"S1","obj":"O3","fuente":"pág. 24","q":"Según Bohr, cuando un electrón pasa de una órbita interna a una más externa…","op":["absorbe un fotón con la energía exacta de la diferencia entre órbitas","emite un fotón con la energía de la diferencia entre órbitas","absorbe un fotón de cualquier energía que le llegue","no cambia su energía porque sigue siendo el mismo electrón"],"ok":0},
@@ -263,6 +267,30 @@ pre.parte{white-space:pre-wrap;background:var(--card);border-radius:12px;padding
  {"id":"F9","sala":"S5","obj":"O9","fuente":"pág. 39 (act. 45)","q":"El C (no metal) y el Pb (metal) están en el mismo grupo. ¿Cómo es posible?","op":["Tienen la misma capa de valencia (ns² np²), pero el Pb tiene muchas más capas y pierde electrones con facilidad","Porque el Pb y el C tienen la misma masa atómica","Porque el grupo no tiene relación con la configuración electrónica","Porque el carbono también es un metal, solo que no lo parece"],"ok":0,
   "pi":[null,"Sus masas son muy distintas (12 y 207).","El grupo sí depende de la capa de valencia.","El C es un no metal (el diamante es aislante)."],
   "exp":"Mismo grupo = misma capa de valencia. Pero al bajar aumentan las capas: el Pb retiene peor sus electrones y se comporta como metal."},
+ {"id":"H1","sala":"S6","obj":"O11","fuente":"pág. 39 (act. 47b)","q":"Los iones P³⁻, S²⁻, Cl⁻, K⁺ y Ca²⁺ tienen todos 18 electrones. Ordénalos de menor a mayor tamaño.","op":["Ca²⁺ < K⁺ < Cl⁻ < S²⁻ < P³⁻","P³⁻ < S²⁻ < Cl⁻ < K⁺ < Ca²⁺","K⁺ < Ca²⁺ < Cl⁻ < S²⁻ < P³⁻","Todos iguales, porque tienen 18 electrones"],"ok":0,
+  "pi":[null,"Mismos electrones: el que tiene MÁS protones los atrae más y es más pequeño.","Compara K⁺ (19 protones) con Ca²⁺ (20 protones).","Tienen los mismos electrones, pero distinto número de protones."],
+  "exp":"Protones: P 15, S 16, Cl 17, K 19, Ca 20. Con los mismos 18 electrones, cuantos más protones, más atraídos y más pequeño: Ca²⁺ < K⁺ < Cl⁻ < S²⁻ < P³⁻."},
+ {"id":"H2","sala":"S6","obj":"O11","fuente":"págs. 30 y 32","q":"¿Por qué el ion Na⁺ es más pequeño que el átomo de Na?","op":["Porque al perder el electrón 3s se queda sin la capa 3","Porque al perder un electrón gana un protón","Porque los iones positivos siempre tienen más capas","Porque el sodio se convierte en neón"],"ok":0,
+  "pi":[null,"Los protones no cambian al formar un ion.","Al perder electrones no se ganan capas.","Tiene la configuración del Ne, pero sigue siendo sodio (11 protones)."],
+  "exp":"Na: [Ne] 3s¹ → Na⁺: [Ne]. Pierde su única capa externa y además los 11 protones atraen a solo 10 electrones."},
+ {"id":"H3","sala":"S6","obj":"O11","fuente":"págs. 30 y 32","q":"¿Por qué el ion Cl⁻ es más grande que el átomo de Cl?","op":["Tiene un electrón más con los mismos protones: más repulsión entre electrones","Al ganar un electrón también gana una capa nueva","Tiene un protón más que el átomo de cloro","El ion Cl⁻ no es más grande: es más pequeño"],"ok":0,
+  "pi":[null,"El electrón entra en el 3p, que ya existía: no hay capa nueva.","Los protones no cambian al formar un ion.","Los aniones son más grandes que sus átomos."],
+  "exp":"17 protones para 18 electrones: atraen peor a cada uno y los electrones se repelen más, así que la nube se expande."},
+ {"id":"H4","sala":"S6","obj":"O11","fuente":"pág. 33 (datos)","q":"Según el libro, la EI del Mg (738 kJ/mol) es mayor que la del Al (577), aunque el Al está más a la derecha. ¿Por qué?","op":["El último electrón del Al está solo en un 3p, que se arranca más fácil que los del 3s² del Mg","El Al tiene menos protones que el Mg y los atrae menos","El Al tiene una capa más que el Mg","Es un error del libro: el Al debería tener más EI"],"ok":0,
+  "pi":[null,"Al tiene 13 protones y Mg 12.","Los dos están en el periodo 3: tienen las mismas capas.","Los datos son reales: es una excepción conocida."],
+  "exp":"Mg: [Ne] 3s². Al: [Ne] 3s² 3p¹. El electrón 3p tiene algo más de energía y está más protegido: se arranca más fácil. Lo mismo pasa con Be (899) > B (800)."},
+ {"id":"H5","sala":"S6","obj":"O11","fuente":"pág. 33 (datos)","q":"Según el libro, la EI del N (1402) es mayor que la del O (1313). ¿Por qué?","op":["En el O dos electrones 2p comparten orbital y se repelen: uno se arranca más fácil","El O tiene menos protones que el N","El N tiene una capa más que el O","El N es un gas noble y por eso es muy estable"],"ok":0,
+  "pi":[null,"O tiene 8 protones y N 7.","Los dos están en el periodo 2.","El N no es un gas noble: está en el grupo 15."],
+  "exp":"N: 2p³ → ↑ ↑ ↑ (semilleno, estable). O: 2p⁴ → ↑↓ ↑ ↑. El electrón apareado sufre repulsión y sale más fácil. Igual con P (1012) > S (1000)."},
+ {"id":"H6","sala":"S6","obj":"O11","fuente":"pág. 34 (datos)","q":"Según el libro, la AE del O (141) es menor que la del S (200), y la del F (328) menor que la del Cl (349). ¿Por qué?","op":["O y F son tan pequeños que el electrón que entra se repele mucho con los que ya hay","O y F tienen más capas que S y Cl","O y F tienen más protones que S y Cl","O y F son gases nobles y no captan electrones"],"ok":0,
+  "pi":[null,"O y F están en el periodo 2: tienen menos capas.","Tienen menos protones (8 y 9) que S y Cl (16 y 17).","O y F no son gases nobles."],
+  "exp":"En el periodo 2 los electrones están muy apretados: el nuevo electrón se repele mucho y se libera menos energía. Por eso el Cl tiene la mayor AE de la tabla."},
+ {"id":"H7","sala":"S6","obj":"O11","fuente":"pág. 34","q":"Según los datos del libro, ¿qué elemento tiene la mayor afinidad electrónica de toda la tabla?","op":["El cloro (349 kJ/mol)","El flúor (328 kJ/mol)","El neón","El oxígeno (141 kJ/mol)"],"ok":0,
+  "pi":[null,"Por tendencia sería el F, pero es tan pequeño que el nuevo electrón se repele: mira los datos.","Los gases nobles tienen AE negativa: no les conviene captar electrones.","Mira los datos: el O está lejos de los halógenos."],
+  "exp":"El libro lo destaca: el cloro es el que tiene más «apetito» por los electrones (349 kJ/mol)."},
+ {"id":"H8","sala":"S6","obj":"O11","fuente":"pág. 33 (datos)","q":"Con los datos del libro (Na 496, Mg 738, Al 577 kJ/mol), ordena Na, Mg y Al de menor a mayor energía de ionización.","op":["Na < Al < Mg","Na < Mg < Al","Al < Mg < Na","Mg < Al < Na"],"ok":0,
+  "pi":[null,"Eso da la tendencia general, pero con datos manda el dato: Al = 577 < Mg = 738.","El Na es el que menos cuesta: está más a la izquierda.","Al revés: hacia la derecha cuesta más, salvo la excepción del Al."],
+  "exp":"Con datos: Na (496) < Al (577) < Mg (738). Si el examen NO da datos y pide la tendencia, escribe la tendencia general y añade que el Al es una excepción."},
  {"id":"F10","sala":"S5","obj":"O10","fuente":"pág. 34","q":"Si la diferencia de electronegatividad entre dos átomos es muy grande…","op":["pueden formar iones y dar un compuesto iónico","comparten electrones y dan un compuesto covalente","no pueden enlazarse de ninguna manera","forman siempre un enlace metálico"],"ok":0,
   "pi":[null,"Eso pasa cuando la diferencia es pequeña o nula.","Sí se enlazan: uno le quita electrones al otro.","El enlace metálico es entre metales, con EN parecidas y bajas."],
   "exp":"Diferencia grande → iones → compuesto iónico. Diferencia pequeña o nula → comparten electrones → covalente."}
@@ -462,6 +490,20 @@ G.isoelectronico = () => {
   return mk(`Un ion tiene carga <b>${qt}</b> y la configuración electrónica del <b>${gas}</b>. ¿De qué ion se trata?`, opts,
    `El ${gas} tiene ${eg} electrones. ${q>0?`Si ha perdido ${q}, el átomo tenía ${eg}+${q}`:`Si ha ganado ${-q}, el átomo tenía ${eg}−${-q}`} = ${Z} electrones → Z = ${Z} → <b>${ionTxt(s,q)}</b>.`, {obj:"O8",fuente:"págs. 30 y 38 (act. 9 y 29)",gen:"isoelectronico"});
 };
+const ISO={Ne:[["N",-3],["O",-2],["F",-1],["Na",1],["Mg",2],["Al",3]],Ar:[["P",-3],["S",-2],["Cl",-1],["K",1],["Ca",2]],Kr:[["Se",-2],["Br",-1],["Rb",1],["Sr",2]]};
+G.radioion = () => {
+  const gas=pick(Object.keys(ISO)); const set=shuffle(ISO[gas]).slice(0,3); const asc=set.slice().sort((a,b)=>ZOF[b[0]]-ZOF[a[0]]);
+  const txt=a=>a.map(([s,q])=>ionTxt(s,q)).join(' < '); const rev=asc.slice().reverse(); const sw=[asc[1],asc[0],asc[2]];
+  const opts=[{t:txt(asc),ok:true},{t:txt(rev),ok:false,pi:"Tienen los mismos electrones: el que tiene MÁS protones los atrae más y es el más pequeño."},{t:txt(sw),ok:false,pi:"Ordena por número de protones (Z): más Z, más pequeño."},{t:"Iguales: tienen los mismos electrones",ok:false,pi:"Mismos electrones, pero distinto número de protones."}];
+  return mk(`Las especies ${shuffle(set).map(([s,q])=>ionTxt(s,q)).join(', ')} tienen todas la configuración del ${gas}. Ordénalas de <b>menor a mayor tamaño</b>.`, opts,
+   `Todas tienen ${ZOF[gas]} electrones. Protones: ${asc.map(([s])=>s+' '+ZOF[s]).join(', ')}. Más protones → más atracción → más pequeño: <b>${txt(asc)}</b>.`, {obj:"O11",fuente:"págs. 30 y 39 (act. 47b)",gen:"radioion"});
+};
+G.ionvsatom = () => {
+  const [s,q]=pick(IONS); const ion=ionTxt(s,q); const big = q>0? s : ion;
+  const opts=[{t:`El ${big} es más grande`,ok:true},{t:`El ${q>0?ion:s} es más grande`,ok:false,pi:q>0?"Un catión ha perdido electrones (y suele perder su última capa): se hace más pequeño.":"Un anión tiene más electrones con los mismos protones: se repelen y la nube crece."},{t:"Son iguales: es el mismo elemento",ok:false,pi:"Mismo elemento, pero distinto número de electrones."}];
+  return mk(`¿Qué es más grande: el átomo de ${s} o el ion ${ion}?`, opts,
+   q>0?`El ${s} pierde ${q===1?'su electrón':'sus electrones'} de la capa externa → el ${ion} tiene una capa menos: es más pequeño que el átomo.`:`El ${ion} tiene ${-q} electrón${q===-1?'':'es'} más con los mismos protones → más repulsión → es más grande que el átomo.`, {obj:"O11",fuente:"págs. 30 y 32",gen:"ionvsatom",fixed:true});
+};
 const DEFS=[
  ["Energía de ionización","Energía que hay que dar a un átomo gaseoso para arrancarle un electrón"],
  ["Afinidad electrónica","Energía que cede un átomo gaseoso cuando capta un electrón"],
@@ -520,7 +562,7 @@ function logAtt(obj,first,conf,ref){ S.att.push({o:obj,f:first?1:0,c:conf,ref,t:
 function objStatus(id){ const a=S.att.filter(x=>x.o===id); if(!a.length) return {k:'no',t:'Sin practicar'};
   const ok=a.filter(x=>x.f).length/a.length; const segMal=a.some(x=>!x.f&&x.c==='seguro');
   if(a.length>=2 && ok>=0.8 && !segMal) return {k:'ok',t:'Lo domina'}; if(ok<0.6||segMal) return {k:'ko',t:'Le cuesta'}; return {k:'mid',t:'En proceso'}; }
-function salaMode(id){ const its=D.diag.filter(d=>d.sala===id); if(!its.every(d=>S.diag[d.id])) return 'completa';
+function salaMode(id){ const its=D.diag.filter(d=>d.sala===id); if(!its.length || (S.salas[id]&&S.salas[id].done) || !its.every(d=>S.diag[d.id])) return 'completa';
   return its.every(d=>S.diag[d.id].ok && S.diag[d.id].c==='seguro') ? 'exprés':'completa'; }
 const done = id => id==='diag'? D.diag.every(d=>S.diag[d.id]) : id==='jefe'? S.jefe.length>0 : id==='hoja'? S.hoja : id==='repaso'? Object.keys(S.box).length===0 && S.att.length>0 : !!(S.salas[id]&&S.salas[id].done);
 const taskName = id => ({diag:"Diagnóstico",repaso:"Repaso de errores",jefe:"El Jefe (simulacro)",hoja:"Tu hoja resumen"})[id] || (D.salas.find(s=>s.id===id)||{}).nombre;
