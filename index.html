@@ -96,6 +96,26 @@ pre.parte{white-space:pre-wrap;background:var(--card);border-radius:12px;padding
 @keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
 .pop{animation:pop .5s ease-out}
 @media (prefers-reduced-motion:reduce){.pop{animation:none}}
+.lsvg{width:100%;height:auto;display:block}
+.stage{background:#0F1729;border:1px solid var(--line);border-radius:16px;padding:10px;min-height:220px}
+.stp{opacity:0;transition:opacity .7s}.stp.on{opacity:1}.nt{transition:none!important}
+.flyout,.flyin,.pair,.shrink,.grow{transform-box:fill-box;transform-origin:center;transition:transform 1.8s ease,opacity 1.8s}
+.flyout.go{transform:translate(90px,-60px);opacity:.35}
+.flyin{transform:translate(90px,-60px);opacity:.3}.flyin.go{transform:none;opacity:1}
+.pair.go{transform:translateX(24px)}
+.shrink{transform:scale(1.76)}.shrink.go{transform:none}
+.grow{transform:scale(.55)}.grow.go{transform:none}
+.caps{font-size:1.15rem;line-height:1.55;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:10px;min-height:84px}
+.pctl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.pctl .btn{justify-content:center;padding:10px 6px}
+.sel{min-height:44px;border-radius:10px;background:var(--card);color:var(--tx);border:1px solid var(--line);padding:0 8px;font:inherit;max-width:100%}
+.lbox{display:grid;gap:12px;padding:8px}.lrow{font-size:1.05rem;line-height:1.8}.ltit{font-weight:700;font-family:"Space Grotesk",sans-serif;font-size:1.1rem}
+.cchip{display:inline-block;padding:3px 9px;border-radius:8px;background:#1A2540;border:2px solid #2C3A5A;font-family:"Space Grotesk",sans-serif;font-weight:700;margin:2px;transition:all .6s}
+.cchip.flag.on{background:#3B1220;border-color:#F87171;color:#FCA5A5}.cchip.hl.on{background:#0B2E3F;border-color:#38BDF8;color:#7DD3FC}
+.txr{color:#FCA5A5}.txg{color:#4ADE80}
+.sema{display:flex;gap:14px;justify-content:center;padding:8px}.luz{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:1.3rem;color:#0B1220}
+.luz.r{background:#F87171}.luz.y{background:#FBBF24}.luz.g{background:#4ADE80}
+.lesson{border-color:#3B4A6B;background:linear-gradient(135deg,#1A2540,#16213a)}
+@media (prefers-reduced-motion:reduce){.stp,.flyout,.flyin,.pair,.shrink,.grow,.cchip{transition:none!important}}
 </style>
 </head>
 <body>
@@ -105,12 +125,11 @@ pre.parte{white-space:pre-wrap;background:var(--card);border-radius:12px;padding
 {
 "app":"fyq_atomo_julia_v1",
 "alumna":"Julia",
-"examen":"2026-12-11",
+"examen":"2026-12-16",
 "plan":[
- {"fecha":"2026-12-07","dia":"Lunes 7","tareas":["diag","S1"],"min":20},
- {"fecha":"2026-12-08","dia":"Martes 8","tareas":["S2","S3"],"min":20},
- {"fecha":"2026-12-09","dia":"Miércoles 9","tareas":["S4","S5"],"min":20},
- {"fecha":"2026-12-10","dia":"Jueves 10","tareas":["S6","repaso","jefe","hoja"],"min":25}
+ {"fecha":"2026-12-14","dia":"Lunes 14","tareas":["L1","S6"],"min":20},
+ {"fecha":"2026-12-15","dia":"Martes 15","tareas":["L2","L3","repaso"],"min":25},
+ {"fecha":"2026-12-16","dia":"Miércoles 16","tareas":["L4","jefe","hoja"],"min":25}
 ],
 "objetivos":[
  {"id":"O1","idea":1,"nombre":"Partículas del átomo, isótopos e iones","fuente":"págs. 22 y 40"},
@@ -554,7 +573,7 @@ function modelAnswer(o){
 
 /* ---------- estado y progreso (localStorage protegido) ---------- */
 const KEY=D.app;
-let S = { diag:{}, salas:{}, att:[], box:{}, jefe:[], hoja:false, ses:[] };
+let S = { diag:{}, salas:{}, att:[], box:{}, jefe:[], hoja:false, ses:[], lec:{} };
 function load(){ try{ const x=localStorage.getItem(KEY); if(x) S=Object.assign(S,JSON.parse(x)); }catch(e){} }
 function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
 load();
@@ -564,8 +583,8 @@ function objStatus(id){ const a=S.att.filter(x=>x.o===id); if(!a.length) return 
   if(a.length>=2 && ok>=0.8 && !segMal) return {k:'ok',t:'Lo domina'}; if(ok<0.6||segMal) return {k:'ko',t:'Le cuesta'}; return {k:'mid',t:'En proceso'}; }
 function salaMode(id){ const its=D.diag.filter(d=>d.sala===id); if(!its.length || (S.salas[id]&&S.salas[id].done) || !its.every(d=>S.diag[d.id])) return 'completa';
   return its.every(d=>S.diag[d.id].ok && S.diag[d.id].c==='seguro') ? 'exprés':'completa'; }
-const done = id => id==='diag'? D.diag.every(d=>S.diag[d.id]) : id==='jefe'? S.jefe.length>0 : id==='hoja'? S.hoja : id==='repaso'? Object.keys(S.box).length===0 && S.att.length>0 : !!(S.salas[id]&&S.salas[id].done);
-const taskName = id => ({diag:"Diagnóstico",repaso:"Repaso de errores",jefe:"El Jefe (simulacro)",hoja:"Tu hoja resumen"})[id] || (D.salas.find(s=>s.id===id)||{}).nombre;
+const done = id => /^L\d/.test(id)? !!(S.lec&&S.lec[id]&&S.lec[id].done) : id==='diag'? D.diag.every(d=>S.diag[d.id]) : id==='jefe'? S.jefe.length>0 : id==='hoja'? S.hoja : id==='repaso'? Object.keys(S.box).length===0 && S.att.length>0 : !!(S.salas[id]&&S.salas[id].done);
+const taskName = id => ({diag:"Diagnóstico",repaso:"Repaso de errores",jefe:"El Jefe (simulacro)",hoja:"Tu hoja resumen"})[id] || (/^L\d/.test(id)? '🎬 '+(LESSONS.find(l=>l.id===id)||{}).titulo : (D.salas.find(s=>s.id===id)||{}).nombre);
 
 /* ---------- tabla periódica que se ilumina ---------- */
 function totalRetos(){ return S.att.filter(a=>a.f).length; }
@@ -645,19 +664,333 @@ function showOrder(it,cfg,i,res,next){
   draw();
 }
 
+/* ================== LECCIONES NARRADAS ================== */
+/* Dibujos: modelo de capas simplificado como el del libro (pág. 22). Datos numéricos: tablas del libro (págs. 33-35);
+   radios en pm: valores de referencia aproximados (no vienen en el libro). */
+const C1='#FBBF24', C2='#38BDF8', C3='#C4B5FD', CE='#F1F5F9', CN='#F87171', CK='#4ADE80';
+function atomSVG(cx,cy,sym,Z,shells,o){ o=o||{}; const r0=o.r0||26, dr=o.dr||17, er=o.er||4.2; let s=`<g>`;
+  shells.forEach((n,i)=>{ const R=r0+i*dr; s+=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#3B4A6B" stroke-width="1.4" stroke-dasharray="3 3"/>`;
+    for(let j=0;j<n;j++){ const a=2*Math.PI*j/n-Math.PI/2; const x=cx+R*Math.cos(a), y=cy+R*Math.sin(a);
+      const last=(i===shells.length-1);
+      if(last && o.leave!==undefined && j===n-1) s+=`<g class="flyout" data-a="${o.leave}"><circle cx="${x}" cy="${y}" r="${er+1}" fill="${C1}"/></g>`;
+      else s+=`<circle cx="${x}" cy="${y}" r="${er}" fill="${o.ecol||C2}"/>`; } });
+  if(o.add!==undefined){ const i=shells.length-1, n=shells[i]+1, R=r0+i*dr, a=2*Math.PI*(n-1)/n-Math.PI/2;
+    s+=`<g class="flyin" data-a="${o.add}"><circle cx="${cx+R*Math.cos(a)}" cy="${cy+R*Math.sin(a)}" r="${er+1}" fill="${CK}"/></g>`; }
+  s+=`<circle cx="${cx}" cy="${cy}" r="${o.nr||15}" fill="${o.ncol||'#B91C1C'}" stroke="#FCA5A5" stroke-width="1.5"/><text x="${cx}" y="${cy+5}" text-anchor="middle" font-size="14" font-weight="700" fill="#fff" font-family="Space Grotesk,sans-serif">${sym}</text>`;
+  if(o.label) s+=`<text x="${cx}" y="${cy+r0+(shells.length-1)*dr+24}" text-anchor="middle" font-size="13" fill="${CE}">${o.label}</text>`;
+  return s+`</g>`; }
+const svg=(w,h,inner)=>`<svg viewBox="0 0 ${w} ${h}" class="lsvg" role="img">${inner}</svg>`;
+const T=(x,y,t,o)=>{o=o||{}; t=String(t).replace(/</g,'&lt;'); return `<text x="${x}" y="${y}" text-anchor="${o.a||'middle'}" font-size="${o.s||14}" fill="${o.c||CE}" font-weight="${o.w||400}" font-family="${o.f?o.f+',Inter':'Inter'},system-ui,sans-serif">${t}</text>`;};
+const st=(k,inner)=>`<g class="stp" data-k="${k}">${inner}</g>`;
+function boxRow(x,y,label,cells,o){ o=o||{}; let s=T(x-8,y+19,label,{a:'end',s:14,w:700}); cells.forEach((c,i)=>{ s+=`<rect x="${x+i*34}" y="${y}" width="32" height="28" rx="5" fill="${o.hole===i?'#3B1220':'#1A2540'}" stroke="${o.hole===i?CN:'#94A3B8'}" stroke-width="1.6"/>`+T(x+i*34+16,y+20,c,{s:16,w:700}); }); return s; }
+function miniTable(x,y,cw){ cw=cw||16; let s=''; const rows=[[1,18],[1,2,13,14,15,16,17,18],[1,2,13,14,15,16,17,18],[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18],[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18],[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18]];
+  rows.forEach((gs,p)=>gs.forEach(g=>{ s+=`<rect x="${x+(g-1)*cw}" y="${y+p*cw}" width="${cw-2}" height="${cw-2}" rx="2" fill="${g===18?'#22304d':(g>=3&&g<=12?'#1c2a46':'#24365a')}"/>`; })); return s; }
+const arrowDefs=`<defs>${[['ay',C1],['ab',C2],['av',C3],['ag',CK],['ar',CN],['aw',CE]].map(([i,c])=>`<marker id="${i}" markerWidth="10" markerHeight="10" refX="6" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${c}"/></marker>`).join('')}</defs>`;
+const chip=(t,k,cls)=>`<span class="cchip ${cls||''}" ${k!==undefined?`data-b="${k}"`:''}>${t}</span>`;
+
+const LESSONS=[
+{id:"L1",icono:"⚡",titulo:"Irse, Atrapar, Enlace",sub:"Energía de ionización, afinidad y electronegatividad",obj:"O10",idea:3,escenas:[
+ {vis:()=>svg(640,300,`${arrowDefs}
+   ${st(0,`<rect x="30" y="40" width="180" height="200" rx="16" fill="#3A2E0B" stroke="${C1}" stroke-width="2"/>${T(120,95,'EI',{s:44,w:700,c:C1,f:'Space Grotesk'})}${T(120,140,'Energía de',{s:15})}${T(120,160,'ionización',{s:15})}${T(120,210,'I = Irse',{s:20,w:700,c:C1})}`)}
+   ${st(1,`<rect x="230" y="40" width="180" height="200" rx="16" fill="#0E3320" stroke="${CK}" stroke-width="2"/>${T(320,95,'AE',{s:44,w:700,c:CK,f:'Space Grotesk'})}${T(320,140,'Afinidad',{s:15})}${T(320,160,'electrónica',{s:15})}${T(320,210,'A = Atrapar',{s:20,w:700,c:CK})}`)}
+   ${st(2,`<rect x="430" y="40" width="180" height="200" rx="16" fill="#0B2E3F" stroke="${C2}" stroke-width="2"/>${T(520,95,'EN',{s:44,w:700,c:C2,f:'Space Grotesk'})}${T(520,140,'Electro-',{s:15})}${T(520,160,'negatividad',{s:15})}${T(520,210,'E = Enlace',{s:20,w:700,c:C2})}`)}`),
+  pasos:[{t:"Hoy vamos a ordenar tres propiedades que se parecen mucho y que se confunden con facilidad: la energía de ionización, la afinidad electrónica y la electronegatividad."},
+         {t:"Las tres hablan de electrones, pero cada una mira una situación distinta. Para no mezclarlas, vas a usar un truco con sus iniciales."},
+         {t:"I de ionización, I de Irse. A de afinidad, A de Atrapar. E de electronegatividad, E de Enlace. Vamos una por una."}]},
+ {vis:()=>svg(640,300,`${arrowDefs}${atomSVG(190,150,'Na',11,[2,8,1],{leave:1,label:'Sodio (Z = 11): capas 2, 8, 1'})}
+   ${st(1,`<line x1="300" y1="95" x2="380" y2="60" stroke="${C1}" stroke-width="3" marker-end="url(#ay)"/>${T(420,50,'el electrón se va',{s:14,c:C1})}`)}
+   ${st(2,`${T(470,140,'Na(g) + EI → Na⁺(g) + e⁻',{s:19,w:700,f:'Space Grotesk'})}${T(470,172,'EI del Na = 496 kJ/mol',{s:15,c:C1})}${T(470,196,'(dato del libro, pág. 33)',{s:12,c:'#93A1B8'})}`)}`),
+  pasos:[{t:"Empecemos por la energía de ionización, EI. Es la energía que hay que darle a un átomo aislado, en estado gaseoso, para arrancarle un electrón de su capa de valencia."},
+         {t:"Mira el sodio: tiene once electrones repartidos en tres capas, dos, ocho y uno. Si le damos suficiente energía, el electrón de la última capa se va.",v:"Mira el sodio: tiene once electrones repartidos en tres capas: dos, ocho y uno. Si le damos suficiente energía, el electrón de la última capa se va."},
+         {t:"El átomo queda convertido en el ion Na⁺. Para el sodio hacen falta 496 kJ/mol. I de Irse: la energía de ionización mide lo que cuesta que un electrón se vaya.",v:"El átomo queda convertido en el ion sodio positivo. Para el sodio hacen falta 496 kilojulios por mol. I de Irse: la energía de ionización mide lo que cuesta que un electrón se vaya."}]},
+ {vis:()=>svg(640,300,`${arrowDefs}${atomSVG(190,150,'Cl',17,[2,8,7],{add:1,label:'Cloro (Z = 17): capas 2, 8, 7'})}
+   ${st(1,`<line x1="380" y1="60" x2="300" y2="95" stroke="${CK}" stroke-width="3" marker-end="url(#ag)"/>${T(430,50,'el electrón es atrapado',{s:14,c:CK})}`)}
+   ${st(2,`${T(470,140,'Cl(g) + e⁻ → Cl⁻(g) + AE',{s:19,w:700,f:'Space Grotesk'})}${T(470,172,'AE del Cl = 349 kJ/mol',{s:15,c:CK})}${T(470,196,'la mayor de la tabla (libro, pág. 34)',{s:12,c:'#93A1B8'})}`)}`),
+  pasos:[{t:"La afinidad electrónica, AE, es la situación contraria: la energía que cede un átomo gaseoso cuando atrapa un electrón."},
+         {t:"Mira el cloro: dos, ocho y siete. Le falta un solo electrón para tener ocho en su última capa, como el argón. Cuando lo atrapa…",v:"Mira el cloro: dos, ocho y siete. Le falta un solo electrón para tener ocho en su última capa, como el argón. Cuando lo atrapa..."},
+         {t:"…se convierte en el ion Cl⁻ y desprende 349 kJ/mol: según tu libro, la mayor afinidad de toda la tabla. A de Atrapar.",v:"se convierte en el ion cloruro y desprende 349 kilojulios por mol. Según tu libro, es la mayor afinidad de toda la tabla. A de Atrapar."}]},
+ {vis:()=>svg(640,300,`${arrowDefs}
+   <circle cx="250" cy="140" r="38" fill="#1A2540" stroke="#94A3B8" stroke-width="2"/>${T(250,146,'H',{s:22,w:700})}
+   <circle cx="380" cy="140" r="62" fill="#1A2540" stroke="${C2}" stroke-width="2"/>${T(395,146,'Cl',{s:24,w:700,c:C2})}
+   <g class="pair" data-a="1"><circle cx="298" cy="132" r="6" fill="${C1}"/><circle cx="298" cy="150" r="6" fill="${C1}"/></g>
+   ${T(298,215,'par de electrones compartido',{s:13,c:C1})}
+   ${st(1,`<line x1="430" y1="230" x2="500" y2="230" stroke="${C2}" stroke-width="3" marker-end="url(#ab)"/>${T(560,235,'tira más',{s:14,c:C2})}`)}
+   ${st(2,`${T(250,270,'EN = 2,20',{s:15})}${T(390,270,'EN = 3,16',{s:15,c:C2})}${T(530,270,'(escala de Pauling)',{s:12,c:'#93A1B8'})}`)}`),
+  pasos:[{t:"La electronegatividad, EN, no habla de átomos sueltos, sino de átomos unidos en un enlace. Mide cuánto tira un átomo de los electrones que comparte con otro."},
+         {t:"En el cloruro de hidrógeno, el cloro tira del par de electrones con más fuerza que el hidrógeno: el par queda más cerca del cloro. Es como una cuerda: el más fuerte la acerca hacia sí."},
+         {t:"Sus valores lo confirman: 3,16 para el cloro y 2,20 para el hidrógeno. La electronegatividad no tiene unidades: es una escala, la de Pauling. Y los gases nobles, que no forman enlaces, tienen electronegatividad nula según tu libro. E de Enlace."},
+         {q:{t:"Pausa. ¿Qué propiedad mide la energía necesaria para quitarle un electrón a un átomo?",op:["Energía de ionización","Afinidad electrónica","Electronegatividad"],ok:0,
+           bien:"¡Exacto! Quitar un electrón es que se vaya: I de Irse.",mal:"No. Quitar un electrón es que se vaya: eso es la energía de ionización, I de Irse. La afinidad es atrapar y la electronegatividad habla de enlaces."}}]},
+ {vis:()=>svg(640,310,`${arrowDefs}${miniTable(40,40,18)}
+   ${T(40,30,'1',{s:11,a:'start',c:'#93A1B8'})}${T(40+17*18,30,'18',{s:11,a:'start',c:'#93A1B8'})}
+   ${st(0,`<line x1="80" y1="140" x2="330" y2="50" stroke="${C1}" stroke-width="6" marker-end="url(#ay)" opacity=".95"/>${T(470,70,'EI, AE y EN',{s:20,w:700,c:C1})}${T(470,95,'aumentan hacia',{s:15})}${T(470,117,'arriba a la derecha',{s:15,w:700})}`)}
+   ${st(1,`<line x1="370" y1="160" x2="370" y2="240" stroke="${C3}" stroke-width="3" marker-end="url(#av)"/>${T(470,190,'Al bajar: más capas,',{s:14,c:C3})}${T(470,210,'electrones más lejos',{s:14,c:C3})}`)}
+   ${st(2,`<line x1="40" y1="270" x2="330" y2="270" stroke="${C2}" stroke-width="3" marker-end="url(#ab)"/>${T(185,295,'Hacia la derecha: misma capa, más protones',{s:14,c:C2})}`)}
+   ${st(3,`${T(470,250,'F: EN = 3,98 (la mayor)',{s:14})}${T(470,272,'Cs: EN = 0,79',{s:14})}`)}`),
+  pasos:[{t:"Ahora, la buena noticia: las tres propiedades aumentan en la misma dirección, hacia arriba y a la derecha de la tabla periódica. ¿Por qué? Por dos fuerzas."},
+         {t:"Primera: al bajar en un grupo hay más capas. Los electrones de valencia están más lejos del núcleo, que los sujeta peor. Cuesta menos arrancarlos y atrae menos los electrones ajenos."},
+         {t:"Segunda: hacia la derecha en un periodo, los electrones siguen en la misma capa, pero el núcleo tiene más protones y los atrae con más fuerza."},
+         {t:"Resultado: el flúor, arriba a la derecha, es el campeón de la electronegatividad con 3,98. El cesio, abajo a la izquierda, tiene solo 0,79."}]},
+ {vis:()=>svg(640,300,`${arrowDefs}
+   ${st(0,`${T(320,40,'Ejemplo del libro (pág. 37): ordena por EI',{s:16,w:700})}`)}
+   ${st(1,`${[['Rb','5s¹','grupo 1 · periodo 5'],['K','4s¹','grupo 1 · periodo 4'],['Al','3s² 3p¹','grupo 13 · periodo 3'],['O','2s² 2p⁴','grupo 16 · periodo 2']].map((e,i)=>`<rect x="${40+i*150}" y="70" width="130" height="90" rx="12" fill="#1A2540" stroke="#2C3A5A"/>${T(105+i*150,105,e[0],{s:26,w:700,c:C1})}${T(105+i*150,128,e[1],{s:13})}${T(105+i*150,148,e[2],{s:11,c:'#93A1B8'})}`).join('')}`)}
+   ${st(2,`${T(320,215,'Rb  <  K  <  Al  <  O',{s:28,w:700,f:'Space Grotesk',c:C1})}<line x1="150" y1="235" x2="490" y2="235" stroke="${C1}" stroke-width="2" marker-end="url(#ay)"/>${T(320,262,'cuanto más arriba y a la derecha, más cuesta arrancar el electrón',{s:13,c:'#C3CDDC'})}`)}`),
+  pasos:[{t:"Probemos con el ejemplo resuelto de tu libro: rubidio, potasio, aluminio y oxígeno, ordenados por energía de ionización."},
+         {t:"Primero los situamos. Rubidio y potasio están en el grupo 1, el rubidio una fila más abajo. El aluminio, en el grupo 13 y periodo 3. El oxígeno, en el grupo 16 y periodo 2: es el que está más arriba y a la derecha."},
+         {t:"El de menor energía de ionización es el que está más abajo a la izquierda, el rubidio. Luego el potasio, después el aluminio y, por último, el oxígeno.",v:"El de menor energía de ionización es el que está más abajo a la izquierda: el rubidio. Luego el potasio, después el aluminio y, por último, el oxígeno."},
+         {q:{t:"Pausa. ¿Quién tiene mayor energía de ionización: el sodio o el cloro? Los dos están en el periodo 3.",op:["El cloro","El sodio","Tienen la misma"],ok:0,
+           bien:"¡Bien! Misma capa, pero el cloro tiene 17 protones frente a 11: sujeta más sus electrones. Según el libro, 1251 frente a 496.",mal:"No. Están en la misma capa, pero el cloro tiene 17 protones y el sodio 11. El cloro sujeta más sus electrones: 1251 frente a 496 kilojulios por mol."}}]},
+ {vis:()=>svg(640,300,`${arrowDefs}
+   ${st(0,`${T(160,36,'Trampa 1 · EI: Mg > Al',{s:16,w:700,c:CN})}${boxRow(80,55,'Mg',['↑↓'],{})}${T(80,104,'3s²',{s:12,a:'start',c:'#93A1B8'})}${T(200,78,'738 kJ/mol',{s:14})}
+     ${boxRow(80,120,'Al',['↑↓'],{})}${boxRow(130,120,'',['↑','',''],{})}${T(80,170,'3s²  3p¹',{s:12,a:'start',c:'#93A1B8'})}${T(270,143,'577 kJ/mol',{s:14})}`)}
+   ${st(1,`<circle cx="147" cy="134" r="22" fill="none" stroke="${CN}" stroke-width="2.5"/>${T(160,205,'el 3p solito se va más fácil',{s:13,c:CN})}`)}
+   ${st(2,`${T(480,36,'Trampa 2 · EI: N > O',{s:16,w:700,c:CN})}${boxRow(430,55,'N 2p',['↑','↑','↑'],{})}${T(570,78,'1402',{s:14,a:'start'})}${boxRow(430,120,'O 2p',['↑↓','↑','↑'],{})}${T(570,143,'1313',{s:14,a:'start'})}`)}
+   ${st(3,`<rect x="428" y="118" width="36" height="32" rx="6" fill="none" stroke="${CN}" stroke-width="2.5"/>${T(480,205,'semilleno = estable;',{s:13,c:CN})}${T(480,224,'en el O, dos se repelen',{s:13,c:CN})}`)}
+   ${st(4,`<rect x="60" y="245" width="520" height="40" rx="10" fill="#3A300B" stroke="#FDE68A"/>${T(320,271,'Si te dan datos, ordena con los datos.',{s:15,w:700,c:'#FDE68A'})}`)}`),
+  pasos:[{t:"Ahora, dos trampas que aparecen en los datos de tu libro. Primera: el magnesio tiene más energía de ionización que el aluminio, 738 frente a 577, aunque el aluminio esté más a la derecha."},
+         {t:"¿Por qué? El último electrón del aluminio está solo en un orbital 3p, que tiene algo más de energía que los del 3s. Ese electrón solitario se va con más facilidad. Lo mismo pasa con el berilio y el boro."},
+         {t:"Segunda trampa: el nitrógeno, con 1402, supera al oxígeno, con 1313."},
+         {t:"El nitrógeno tiene sus tres electrones 2p desapareados, uno en cada orbital: es una situación muy estable. En el oxígeno, dos electrones comparten orbital y se repelen, así que uno de ellos se arranca más fácil."},
+         {t:"Regla de examen: si te dan los datos, ordena con los datos. Si solo te piden la tendencia, explica la tendencia general y menciona que hay excepciones."},
+         {q:{t:"Pausa. Con los datos del libro, ¿qué orden de energía de ionización es correcto para sodio, magnesio y aluminio?",op:["Na < Al < Mg","Na < Mg < Al","Al < Na < Mg"],ok:0,v:"Pausa. Con los datos del libro, ¿qué orden de energía de ionización es correcto para sodio, magnesio y aluminio?",
+           bien:"¡Muy bien! 496, 577 y 738: el aluminio queda por debajo del magnesio.",mal:"Cuidado: esa es la tendencia general, pero los datos mandan. Sodio 496, aluminio 577, magnesio 738. El orden es sodio, aluminio, magnesio."}}]},
+ {vis:()=>svg(640,300,`${arrowDefs}
+   ${T(320,60,'I = Irse  ·  A = Atrapar  ·  E = Enlace',{s:24,w:700,f:'Space Grotesk',c:C1})}
+   ${T(320,110,'Las tres aumentan hacia arriba y a la derecha',{s:17})}
+   ${T(320,140,'Gases nobles: EN nula · Mayor AE: Cl · Mayor EN: F',{s:15,c:'#C3CDDC'})}
+   ${T(320,170,'Excepciones del libro: Mg > Al y N > O (EI)',{s:15,c:CN})}`),
+  pasos:[{t:"Resumen: I de Irse, A de Atrapar, E de Enlace. Las tres aumentan hacia arriba y a la derecha, y si te dan datos, mandan los datos. Ahora, el quiz final."},
+         {q:{t:"Quiz 1 de 3. «Energía que cede un átomo gaseoso cuando capta un electrón». ¿Qué es?",op:["Afinidad electrónica","Energía de ionización","Electronegatividad"],ok:0,bien:"¡Correcto! Captar es atrapar: A de Atrapar.",mal:"No. Captar un electrón es atraparlo: la afinidad electrónica."}},
+         {q:{t:"Quiz 2 de 3. ¿Qué electronegatividad tienen los gases nobles, según tu libro?",op:["Nula","La más alta de la tabla","Negativa"],ok:0,bien:"¡Bien! El libro les asigna electronegatividad nula porque no forman enlaces.",mal:"No. El libro les asigna electronegatividad nula: no forman enlaces. La más alta es la del flúor."}},
+         {q:{t:"Quiz 3 de 3. ¿Qué elemento tiene mayor energía de ionización: potasio o rubidio?",op:["Potasio","Rubidio","La misma"],ok:0,bien:"¡Exacto! El potasio está más arriba en el grupo 1: su electrón está más cerca del núcleo.",mal:"No. El potasio está más arriba: su electrón de valencia está más cerca del núcleo y cuesta más arrancarlo. 419 frente a 403."}}]}
+]},
+
+{id:"L2",icono:"🧭",titulo:"El camino corto al gas noble",sub:"Valencia iónica e isoelectrónicos",obj:"O8",idea:3,escenas:[
+ {vis:()=>svg(640,300,`${atomSVG(170,150,'Ne',10,[2,8],{ecol:CK,label:'Neón: 2, 8 → capa completa'})}${atomSVG(460,150,'Ar',18,[2,8,8],{ecol:CK,label:'Argón: 2, 8, 8 → capa completa'})}
+   ${st(1,`${T(320,40,'ns² np⁶: muy estable',{s:18,w:700,c:CK})}`)}`),
+  pasos:[{t:"Los gases nobles son los únicos elementos que aparecen en la naturaleza como átomos sueltos. Son tan estables que casi no reaccionan."},
+         {t:"La razón está en su capa de valencia: está completa, con la configuración ns² np⁶, ocho electrones. El helio es la excepción: le basta con dos.",v:"La razón está en su capa de valencia: está completa, con ocho electrones, ese ese dos, ene pe seis. El helio es la excepción: le basta con dos."},
+         {t:"Los demás átomos, al combinarse, ganan o pierden electrones para conseguir esa misma configuración. El número de electrones que ganan o pierden para llegar al gas noble más próximo se llama valencia iónica."}]},
+ {vis:()=>svg(640,310,`${atomSVG(110,140,'Na',11,[2,8,1],{leave:1,label:'Na: 2, 8, 1'})}${atomSVG(320,140,'Mg',12,[2,8,2],{label:'Mg: 2, 8, 2'})}${atomSVG(530,140,'Al',13,[2,8,3],{label:'Al: 2, 8, 3'})}
+   ${st(1,`${T(110,270,'pierde 1 → Na⁺',{s:16,w:700,c:C1})}`)}${st(2,`${T(320,270,'pierde 2 → Mg²⁺',{s:16,w:700,c:C1})}${T(530,270,'pierde 3 → Al³⁺',{s:16,w:700,c:C1})}`)}
+   ${st(3,`${T(320,300,'todos quedan con 2, 8: la configuración del neón',{s:14,c:CK})}`)}`),
+  pasos:[{t:"Empecemos por la izquierda de la tabla. El sodio tiene dos, ocho y uno: le sobra un solo electrón respecto al neón."},
+         {t:"Perderlo le cuesta poco, así que lo pierde. Queda con once protones y diez electrones: una carga positiva. Es el ion Na⁺.",v:"Perderlo le cuesta poco, así que lo pierde. Queda con once protones y diez electrones: una carga positiva. Es el ion sodio más."},
+         {t:"El magnesio tiene dos electrones de más: los pierde y forma Mg²⁺. El aluminio tiene tres: forma Al³⁺.",v:"El magnesio tiene dos electrones de más: los pierde y forma el ion magnesio dos más. El aluminio tiene tres: forma el ion aluminio tres más."},
+         {t:"Los tres terminan igual: dos y ocho, la configuración del neón. Perder electrones deja carga positiva, porque quedan más protones que electrones."},
+         {q:{t:"Pausa. ¿Qué ion forma el calcio, del grupo 2?",op:["Ca²⁺","Ca²⁻","Ca⁺","Ca⁶⁻"],ok:0,v:"Pausa. ¿Qué ion forma el calcio, del grupo 2?",bien:"¡Bien! Grupo 2: le sobran dos electrones, los pierde y queda como el argón.",mal:"No. El calcio está en el grupo 2: le sobran dos electrones y los pierde. Queda con carga dos más, como el magnesio."}}]},
+ {vis:()=>svg(640,310,`${atomSVG(110,140,'F',9,[2,7],{add:1,label:'F: 2, 7'})}${atomSVG(320,140,'O',8,[2,6],{label:'O: 2, 6'})}${atomSVG(530,140,'N',7,[2,5],{label:'N: 2, 5'})}
+   ${st(1,`${T(110,250,'¿perder 7 o ganar 1?',{s:14,c:'#C3CDDC'})}`)}${st(2,`${T(110,275,'gana 1 → F⁻',{s:16,w:700,c:CK})}`)}${st(3,`${T(320,275,'gana 2 → O²⁻',{s:16,w:700,c:CK})}${T(530,275,'gana 3 → N³⁻',{s:16,w:700,c:CK})}`)}`),
+  pasos:[{t:"Ahora la derecha de la tabla. El flúor tiene dos y siete."},
+         {t:"Para quedarse como un gas noble podría perder siete electrones o ganar uno. ¿Cuál es el camino corto?"},
+         {t:"Ganar uno, claro. Queda con nueve protones y diez electrones: una carga negativa. Es el ion F⁻.",v:"Ganar uno, claro. Queda con nueve protones y diez electrones: una carga negativa. Es el ion fluoruro."},
+         {t:"El oxígeno, con seis, gana dos y forma O²⁻. El nitrógeno, con cinco, gana tres y forma N³⁻. Ganar electrones deja carga negativa.",v:"El oxígeno, con seis, gana dos y forma el ion óxido, dos menos. El nitrógeno, con cinco, gana tres y forma el ion nitruro, tres menos. Ganar electrones deja carga negativa."}]},
+ {vis:()=>svg(640,300,`<rect x="20" y="40" width="600" height="60" rx="12" fill="#131C2E" stroke="#2C3A5A"/>
+   ${[['1','+1',C1],['2','+2',C1],['13','+3',C1],['14','—','#93A1B8'],['15','−3',CK],['16','−2',CK],['17','−1',CK],['18','0',C3]].map((g,i)=>`${T(58+i*75,64,'grupo '+g[0],{s:12,c:'#93A1B8'})}${st(i<3?0:(i===3?2:(i<7?1:2)),T(58+i*75,90,g[1],{s:22,w:700,c:g[2]}))}`).join('')}
+   ${st(0,T(170,135,'pierden electrones → cationes (+)',{s:15,c:C1}))}${st(1,T(440,135,'ganan electrones → aniones (−)',{s:15,c:CK}))}
+   ${st(3,`${T(320,200,'Metales de transición: la mayoría pierde',{s:15})}${T(320,222,'los 2 electrones del 4s → iones +2 (libro, act. 48)',{s:15})}`)}`),
+  pasos:[{t:"Todo esto se resume por grupos. Los grupos 1, 2 y 13 pierden uno, dos y tres electrones: forman cationes, iones positivos."},
+         {t:"Los grupos 15, 16 y 17 ganan tres, dos y uno: forman aniones, iones negativos. Fíjate en la simetría: cuanto más cerca del gas noble, menos electrones mueve."},
+         {t:"Los gases nobles, del grupo 18, tienen valencia cero. El grupo 14 queda justo en medio, a cuatro electrones de un lado y del otro, así que no lo usaremos en estos ejemplos."},
+         {t:"Y un dato extra del libro: la mayoría de los metales de transición pierden los dos electrones de su orbital 4s y forman iones dos más."}]},
+ {vis:()=>svg(640,300,`${T(320,36,'Mismo número de electrones (10) = isoelectrónicos',{s:17,w:700})}
+   ${[['N³⁻',7],['O²⁻',8],['F⁻',9],['Ne',10],['Na⁺',11],['Mg²⁺',12],['Al³⁺',13]].map((e,i)=>st(i===3?0:1,`<rect x="${24+i*86}" y="70" width="76" height="100" rx="12" fill="${i===3?'#2A2250':'#1A2540'}" stroke="${i===3?C3:'#2C3A5A'}"/>${T(62+i*86,108,e[0],{s:22,w:700,c:i<3?CK:(i>3?C1:C3)})}${T(62+i*86,135,e[1]+' p⁺',{s:13})}${T(62+i*86,155,'10 e⁻',{s:13,c:'#93A1B8'})}`)).join('')}
+   ${st(2,`${T(320,215,'electrones del ion = Z − carga',{s:20,w:700,c:C1,f:'Space Grotesk'})}${T(320,245,'Na⁺: 11 − (+1) = 10   ·   O²⁻: 8 − (−2) = 10',{s:15})}`)}`),
+  pasos:[{t:"Fíjate en algo curioso: todos estos iones terminan con diez electrones, igual que el neón. Se llaman especies isoelectrónicas: tienen el mismo número de electrones."},
+         {t:"Nitruro, óxido, fluoruro, el neón, y los iones sodio, magnesio y aluminio: siete especies distintas, cada una con un número distinto de protones, pero todas con diez electrones."},
+         {t:"Para contar los electrones de un ion, usa esta fórmula: electrones igual a Z menos la carga. Para el sodio más: once menos uno, diez. Para el óxido: ocho menos menos dos, es decir, ocho más dos, diez."}]},
+ {vis:()=>svg(640,300,`${T(320,40,'Actividad 29 del libro',{s:16,w:700})}${T(320,72,'Un ion tiene carga +3 y la configuración del Ne. ¿Qué ion es?',{s:16})}
+   ${st(1,`${T(320,120,'1. El Ne tiene 10 electrones.',{s:17})}`)}${st(2,`${T(320,152,'2. Carga +3 → ha PERDIDO 3: el átomo tenía 10 + 3 = 13.',{s:17})}`)}
+   ${st(3,`${T(320,184,'3. Z = 13 → aluminio → Al³⁺',{s:20,w:700,c:C1})}`)}${st(4,`<rect x="80" y="215" width="480" height="44" rx="10" fill="#3B1220" stroke="${CN}"/>${T(320,243,'Error típico: restar 10 − 3 = 7 (N). ¡Carga + es que perdió!',{s:14,c:CN})}`)}`),
+  pasos:[{t:"Vamos con la actividad 29 de tu libro. Un ion tiene carga más tres y la configuración del neón. ¿De qué ion se trata? Piénsalo un momento."},
+         {t:"Paso uno: el neón tiene diez electrones."},
+         {t:"Paso dos: carga más tres significa que el átomo perdió tres electrones. Antes de perderlos tenía diez más tres: trece."},
+         {t:"Paso tres: un átomo neutro con trece electrones tiene trece protones. Z igual a trece es el aluminio. Es el ion aluminio tres más."},
+         {t:"El error típico es restar: diez menos tres, siete, y responder nitrógeno. Recuerda: carga positiva significa que perdió electrones, así que el átomo tenía más que el gas noble."},
+         {q:{t:"Pausa. Un ion tiene carga −2 y la configuración del argón (18 electrones). ¿Qué ion es?",op:["S²⁻ (Z = 16)","Ca²⁻ (Z = 20)","Ar²⁻ (Z = 18)"],ok:0,v:"Pausa. Un ion tiene carga menos dos y la configuración del argón, que tiene dieciocho electrones. ¿Qué ion es?",
+           bien:"¡Perfecto! Ganó dos, así que el átomo tenía 18 menos 2, 16: el azufre.",mal:"No. Carga menos dos significa que ganó dos electrones: el átomo tenía 18 menos 2, es decir, 16. Z igual a 16 es el azufre."}}]},
+ {vis:()=>svg(640,300,`${T(320,70,'El camino corto al gas noble',{s:24,w:700,f:'Space Grotesk',c:C1})}${T(320,115,'Grupos 1, 2, 13 → +1, +2, +3  ·  Grupos 15, 16, 17 → −3, −2, −1',{s:16})}${T(320,150,'electrones del ion = Z − carga',{s:17,c:C1})}`),
+  pasos:[{t:"Resumen: cada átomo busca el gas noble más cercano por el camino más corto. Los de la izquierda pierden electrones, los de la derecha los ganan. Y los electrones de un ion son Z menos la carga. Quiz final."},
+         {q:{t:"Quiz 1 de 3. ¿Cuál es la valencia iónica del cloro?",op:["−1","+7","+1"],ok:0,v:"Quiz 1 de 3. ¿Cuál es la valencia iónica del cloro?",bien:"¡Bien! Le falta uno para el argón: gana uno.",mal:"No. Al cloro le falta un electrón para ser como el argón: lo gana y queda con carga menos uno."}},
+         {q:{t:"Quiz 2 de 3. ¿Cuántos electrones tiene el ion O²⁻ (Z = 8)?",op:["10","6","8"],ok:0,v:"Quiz 2 de 3. ¿Cuántos electrones tiene el ion óxido, de carga menos dos? El oxígeno tiene Z igual a ocho.",bien:"¡Exacto! Ocho más dos: diez.",mal:"No. Electrones igual a Z menos la carga: ocho menos menos dos, diez."}},
+         {q:{t:"Quiz 3 de 3. ¿Cuál de estas especies es isoelectrónica con el Ne?",op:["Mg²⁺","Cl⁻","K⁺"],ok:0,v:"Quiz 3 de 3. ¿Cuál de estas especies es isoelectrónica con el neón?",bien:"¡Muy bien! El magnesio dos más tiene 12 menos 2, diez electrones.",mal:"No. El magnesio dos más tiene 12 menos 2, diez electrones, como el neón. El cloruro y el potasio más tienen 18, como el argón."}}]}
+]},
+
+{id:"L3",icono:"🎈",titulo:"Catión chico, anión ancho",sub:"El tamaño de los iones",obj:"O11",idea:3,escenas:[
+ {vis:()=>{ const k=.42; return svg(640,300,`
+   <circle cx="170" cy="150" r="${180*k}" fill="#1A2540" stroke="${C1}" stroke-width="2"/>${T(170,156,'Na',{s:22,w:700})}${T(170,265,'átomo Na · ≈ 180 pm',{s:14})}
+   ${st(1,`<g class="shrink" data-a="1"><circle cx="420" cy="150" r="${102*k}" fill="#3A2E0B" stroke="${C1}" stroke-width="2"/>${T(420,156,'Na⁺',{s:20,w:700,c:C1})}</g>${T(420,265,'ion Na⁺ · ≈ 102 pm',{s:14,c:C1})}`)}
+   ${st(2,`${T(420,60,'perdió la 3.ª capa entera',{s:14,c:C1})}${T(420,80,'11 protones para 10 electrones',{s:14,c:C1})}`)}
+   ${T(320,292,'Círculos a escala. Radios aproximados de referencia (no vienen en el libro).',{s:11,c:'#93A1B8'})}`);},
+  pasos:[{t:"En esta lección vamos a ver qué le pasa al tamaño de un átomo cuando se convierte en ion. Empecemos por el sodio, que mide unos 180 picómetros de radio."},
+         {t:"Cuando pierde su electrón y se convierte en el ion sodio más, su radio baja a unos 102 picómetros. Casi la mitad.",v:"Cuando pierde su electrón y se convierte en el ion sodio más, su radio baja a unos ciento dos picómetros. Casi la mitad."},
+         {t:"¿Por qué tanto? Por dos razones. La primera, que al perder su único electrón de la tercera capa, se queda sin esa capa entera. La segunda, que ahora once protones atraen solo a diez electrones, así que los sujetan con más fuerza."}]},
+ {vis:()=>{ const k=.42; return svg(640,300,`
+   <circle cx="170" cy="150" r="${100*k}" fill="#1A2540" stroke="${CK}" stroke-width="2"/>${T(170,156,'Cl',{s:20,w:700})}${T(170,265,'átomo Cl · ≈ 100 pm',{s:14})}
+   ${st(1,`<g class="grow" data-a="1"><circle cx="420" cy="150" r="${181*k}" fill="#0E3320" stroke="${CK}" stroke-width="2"/>${T(420,156,'Cl⁻',{s:22,w:700,c:CK})}</g>${T(420,265,'ion Cl⁻ · ≈ 181 pm',{s:14,c:CK})}`)}
+   ${st(2,`${T(560,40,'17 protones para',{s:14,c:CK})}${T(560,60,'18 electrones',{s:14,c:CK})}${T(560,80,'que se repelen',{s:14,c:CK})}`)}
+   ${T(320,292,'Círculos a escala. Radios aproximados de referencia (no vienen en el libro).',{s:11,c:'#93A1B8'})}`);},
+  pasos:[{t:"Con el cloro pasa justo lo contrario. El átomo de cloro mide unos 100 picómetros."},
+         {t:"Cuando gana un electrón y se convierte en el ion cloruro, crece hasta unos 181 picómetros: casi el doble.",v:"Cuando gana un electrón y se convierte en el ion cloruro, crece hasta unos ciento ochenta y un picómetros: casi el doble."},
+         {t:"Ojo: no gana ninguna capa nueva. El electrón entra en la tercera capa, que ya existía. Lo que pasa es que diecisiete protones tienen que sujetar a dieciocho electrones, y los electrones se repelen entre sí. La nube se expande."}]},
+ {vis:()=>svg(640,300,`${T(170,120,'C de Catión',{s:28,w:700,c:C1,f:'Space Grotesk'})}${T(170,160,'C de Chico',{s:28,w:700,c:C1,f:'Space Grotesk'})}
+   ${st(1,`${T(470,120,'A de Anión',{s:28,w:700,c:CK,f:'Space Grotesk'})}${T(470,160,'A de Ancho',{s:28,w:700,c:CK,f:'Space Grotesk'})}`)}`),
+  pasos:[{t:"El truco para no olvidarlo: C de catión, C de chico. Los cationes son más pequeños que su átomo."},
+         {t:"A de anión, A de ancho. Los aniones son más grandes que su átomo."},
+         {q:{t:"Pausa. ¿Qué es más grande: el átomo de oxígeno o el ion O²⁻?",op:["El ion O²⁻","El átomo de O","Son iguales"],ok:0,v:"Pausa. ¿Qué es más grande: el átomo de oxígeno o el ion óxido, de carga menos dos?",bien:"¡Bien! Es un anión: A de ancho. Ganó dos electrones que se repelen.",mal:"No. El ion óxido es un anión: ganó dos electrones, que se repelen. A de anión, A de ancho."}}]},
+ {vis:()=>{ const k=.42, L=[['O²⁻',8,140,CK],['F⁻',9,133,CK],['Na⁺',11,102,C1],['Mg²⁺',12,72,C1],['Al³⁺',13,53.5,C1]]; let x=60, s='';
+   L.forEach((e,i)=>{ const r=e[2]*k; x+= (i?L[i-1][2]*k:0)+r+18; s+=st(1,`<circle cx="${x}" cy="140" r="${r}" fill="#1A2540" stroke="${e[3]}" stroke-width="2"/>${T(x,146,e[0],{s:16,w:700,c:e[3]})}${T(x,225,e[1]+' p⁺',{s:13})}${T(x,245,'10 e⁻',{s:13,c:'#93A1B8'})}`); });
+   return svg(640,300,`${T(320,34,'Todos con 10 electrones (como el Ne)',{s:17,w:700})}${s}${st(2,`<line x1="60" y1="268" x2="590" y2="268" stroke="${C3}" stroke-width="2" marker-end="url(#av)"/>${T(325,290,'más protones → más atracción → más pequeño',{s:14,c:C3})}`)}${arrowDefs}`);},
+  pasos:[{t:"Ahora, el caso que más sale en los exámenes: comparar iones que tienen el mismo número de electrones. Por ejemplo, óxido, fluoruro, sodio más, magnesio dos más y aluminio tres más. Todos tienen diez electrones."},
+         {t:"Aquí no sirve contar electrones, porque son los mismos. Lo que cambia es el número de protones: ocho, nueve, once, doce y trece. Y mira los círculos, dibujados a escala."},
+         {t:"Cuantos más protones, más fuerte atrae el núcleo a esos diez electrones, y más pequeño es el ion. Del más grande al más pequeño: óxido, fluoruro, sodio, magnesio y aluminio."},
+         {q:{t:"Pausa. Actividad 47b del libro: P³⁻, S²⁻, Cl⁻, K⁺ y Ca²⁺ tienen 18 electrones. ¿Cuál es el más pequeño?",op:["Ca²⁺","P³⁻","Cl⁻"],ok:0,v:"Pausa. En la actividad 47 del libro, los iones de fósforo, azufre, cloro, potasio y calcio tienen todos dieciocho electrones. ¿Cuál es el más pequeño?",
+           bien:"¡Exacto! El calcio tiene 20 protones, el que más: es el más pequeño. El orden completo es calcio, potasio, cloruro, sulfuro y fosfuro.",mal:"No. Todos tienen 18 electrones, así que manda el número de protones. El calcio tiene 20, el que más: es el más pequeño."}},
+         {t:"Error típico: pensar que el que tiene más electrones es más grande. En los isoelectrónicos todos tienen los mismos electrones: decide el núcleo."}]},
+ {vis:()=>svg(640,300,`${T(320,70,'Catión chico · Anión ancho',{s:26,w:700,f:'Space Grotesk',c:C1})}${T(320,115,'Isoelectrónicos: más protones → más pequeño',{s:17})}`),
+  pasos:[{t:"Resumen: catión chico, anión ancho. Y entre iones con los mismos electrones, el que tiene más protones es el más pequeño. Quiz final."},
+         {q:{t:"Quiz 1 de 3. ¿Qué es más pequeño: Na o Na⁺?",op:["Na⁺","Na","Son iguales"],ok:0,v:"Quiz 1 de 3. ¿Qué es más pequeño: el átomo de sodio o el ion sodio más?",bien:"¡Bien! Catión chico: perdió su capa externa.",mal:"No. El ion sodio más es un catión: perdió su tercera capa. C de chico."}},
+         {q:{t:"Quiz 2 de 3. ¿Qué ion es más pequeño: Na⁺ o Mg²⁺? Los dos tienen 10 electrones.",op:["Mg²⁺","Na⁺","Son iguales"],ok:0,v:"Quiz 2 de 3. ¿Qué ion es más pequeño: el sodio más o el magnesio dos más? Los dos tienen diez electrones.",bien:"¡Exacto! El magnesio tiene 12 protones frente a 11.",mal:"No. Tienen los mismos electrones, pero el magnesio tiene 12 protones y el sodio 11: el magnesio dos más es más pequeño."}},
+         {q:{t:"Quiz 3 de 3. ¿Por qué el Cl⁻ es más grande que el Cl?",op:["Tiene un electrón más y los electrones se repelen","Tiene una capa más","Tiene un protón más"],ok:0,v:"Quiz 3 de 3. ¿Por qué el ion cloruro es más grande que el átomo de cloro?",bien:"¡Muy bien! Misma capa, un electrón más y más repulsión.",mal:"No. No gana capa ni protones: gana un electrón, que se repele con los demás, y la nube se expande."}}]}
+]},
+
+{id:"L4",icono:"🚦",titulo:"El semáforo de estados",sub:"Fundamental, excitado o prohibido",obj:"O6",idea:2,escenas:[
+ {vis:()=>`<div class="lbox"><div class="lrow"><b>Orden de Möller:</b> ${['1s','2s','2p','3s','3p','4s','3d','4p','5s'].map((x,i)=>chip(x,i<5?0:1,x==='4s'||x==='3d'?'hl':'')).join(' → ')} …</div>
+   <div class="lrow stp" data-k="2"><b>Capacidad (Pauli):</b> ${chip('s²')} ${chip('p⁶')} ${chip('d¹⁰')} ${chip('f¹⁴')}</div>
+   <div class="lrow stp" data-k="3"><b>Subniveles que existen:</b> n = 1 → s · n = 2 → s, p · n = 3 → s, p, d · n = 4 → s, p, d, f</div></div>`,
+  pasos:[{t:"En esta lección vas a aprender a clasificar cualquier configuración como fundamental, excitada o prohibida. Primero, repasemos las reglas que vas a necesitar."},
+         {t:"El orden de llenado lo da el diagrama de Möller: 1s, 2s, 2p, 3s, 3p, y aquí la trampa: 4s antes que 3d.",v:"El orden de llenado lo da el diagrama de Möller: uno ese, dos ese, dos pe, tres ese, tres pe, y aquí la trampa: cuatro ese antes que tres de."},
+         {t:"Por el principio de Pauli, en un orbital caben como máximo dos electrones. Por eso en un subnivel s caben 2, en uno p, 6, en uno d, 10 y en uno f, 14."},
+         {t:"Y no todos los subniveles existen. El nivel 1 solo tiene s. El nivel 2, s y p. El nivel 3, s, p y d. No existen ni el 2d ni el 3f.",v:"Y no todos los subniveles existen. El nivel uno solo tiene ese. El nivel dos, ese y pe. El nivel tres, ese, pe y de. No existen ni el dos de, ni el tres efe."}]},
+ {vis:()=>`<div class="sema"><div class="luz r stp" data-k="0">1</div><div class="luz y stp" data-k="0">2</div><div class="luz g stp" data-k="0">3</div></div>
+   <div class="lbox"><div class="lrow stp" data-k="0">🔴 <b>Paso 1:</b> ¿rompe alguna regla? → <b>PROHIBIDA</b></div>
+   <div class="lrow stp" data-k="1">🟡 <b>Paso 2:</b> ¿algún electrón está más arriba de lo necesario? → <b>EXCITADA</b></div>
+   <div class="lrow stp" data-k="2">🟢 <b>Paso 3:</b> si no → <b>FUNDAMENTAL</b></div></div>`,
+  pasos:[{t:"El detector funciona como un semáforo, y siempre en el mismo orden. Paso uno, la luz roja: ¿la configuración rompe alguna regla? Si rompe una, es prohibida, y ya no hace falta seguir."},
+         {t:"Paso dos, la luz amarilla: si no rompe ninguna regla, ¿hay algún electrón más arriba de lo necesario, mientras queda un hueco de menor energía? Entonces es excitada."},
+         {t:"Paso tres, la luz verde: si todo está en su sitio, es fundamental. Vamos a probarlo con los ejemplos de tu libro."}]},
+ {vis:()=>`<div class="lbox"><div class="ltit">🔴 Ejemplo resuelto 2b del libro</div>
+   <div class="lrow cfgline">${chip('1s²')} ${chip('2s³',1,'flag')} ${chip('2p⁶')} ${chip('3s²')}</div>
+   <div class="lrow stp" data-k="1">En el 2s hay <b>3 electrones</b> y en un orbital caben 2 (Pauli) → <b class="txr">PROHIBIDA</b></div>
+   <div class="lrow cfgline stp" data-k="2">${chip('1s²')} ${chip('2s²')} ${chip('2p⁶')} ${chip('3s²')} ${chip('3p⁶')} ${chip('4s²')} ${chip('3f¹⁴',3,'flag')} …</div>
+   <div class="lrow stp" data-k="3">El nivel 3 no tiene orbitales f → <b class="txr">PROHIBIDA</b> (como en el ejemplo resuelto 4c)</div></div>`,
+  pasos:[{t:"Luz roja. Ejemplo resuelto 2b de tu libro: 1s², 2s³, 2p⁶, 3s². Mira bien cada exponente.",v:"Luz roja. Ejemplo resuelto 2b de tu libro: uno ese dos, dos ese tres, dos pe seis, tres ese dos. Mira bien cada exponente."},
+         {t:"En el 2s hay tres electrones, pero en un orbital caben como máximo dos. Rompe el principio de Pauli: es prohibida.",v:"En el dos ese hay tres electrones, pero en un orbital caben como máximo dos. Rompe el principio de Pauli: es prohibida."},
+         {t:"Otro caso: una configuración que contiene un subnivel 3f.",v:"Otro caso: una configuración que contiene un subnivel tres efe."},
+         {t:"El nivel 3 solo tiene s, p y d. Los orbitales 3f no existen, así que es prohibida, aunque el número de electrones esté bien.",v:"El nivel tres solo tiene ese, pe y de. Los orbitales tres efe no existen, así que es prohibida, aunque el número de electrones esté bien."}]},
+ {vis:()=>svg(640,320,`${arrowDefs}${T(320,28,'🟡 1s² 2s² 2p⁵ 3s¹',{s:18,w:700,f:'Space Grotesk'})}
+   ${T(60,72,'energía',{s:12,a:'start',c:'#93A1B8'})}<line x1="40" y1="300" x2="40" y2="60" stroke="#93A1B8" stroke-width="2" marker-end="url(#aw)"/>
+   ${boxRow(130,270,'1s',['↑↓'])}${boxRow(130,215,'2s',['↑↓'])}${boxRow(130,160,'2p',['↑↓','↑↓','↑'],{hole:2})}${boxRow(130,95,'3s',['↑'])}
+   ${st(1,`<rect x="196" y="156" width="40" height="36" rx="6" fill="none" stroke="${CN}" stroke-width="2.5"/>${T(330,182,'¡hueco en 2p!',{s:15,c:CN,a:'start'})}`)}
+   ${st(2,`<path d="M 165 105 C 230 105, 250 140, 222 158" fill="none" stroke="${C1}" stroke-width="2.5" stroke-dasharray="5 4" marker-end="url(#ay)"/>${T(330,112,'este electrón podría bajar',{s:15,c:C1,a:'start'})}`)}
+   ${st(3,`${T(330,240,'→ EXCITADA',{s:22,w:700,c:C1,a:'start'})}`)}`),
+  pasos:[{t:"Luz amarilla. Mira esta: 1s², 2s², 2p⁵, 3s¹. ¿Rompe alguna regla? No: ningún subnivel supera su capacidad y todos existen.",v:"Luz amarilla. Mira esta: uno ese dos, dos ese dos, dos pe cinco, tres ese uno. ¿Rompe alguna regla? No: ningún subnivel supera su capacidad y todos existen."},
+         {t:"Pero dibujemos las cajas. En el 2p caben seis y solo hay cinco: queda un hueco.",v:"Pero dibujemos las cajas. En el dos pe caben seis y solo hay cinco: queda un hueco."},
+         {t:"Mientras tanto, hay un electrón en el 3s, que tiene más energía. Ese electrón podría bajar al hueco del 2p.",v:"Mientras tanto, hay un electrón en el tres ese, que tiene más energía. Ese electrón podría bajar al hueco del dos pe."},
+         {t:"Por eso es excitada: cumple las reglas, pero un electrón está más arriba de lo que le toca. Al bajar, emitiría un fotón: una raya del espectro de emisión. Otro ejemplo del libro: 1s¹ 4s¹, también excitada.",v:"Por eso es excitada: cumple las reglas, pero un electrón está más arriba de lo que le toca. Al bajar, emitiría un fotón: una raya del espectro de emisión. Otro ejemplo del libro: uno ese uno, cuatro ese uno. También excitada."}]},
+ {vis:()=>`<div class="lbox"><div class="ltit">🟢 Ejemplo resuelto 2a del libro</div>
+   <div class="lrow cfgline">${chip('1s²')} ${chip('2s²')} ${chip('2p⁶')} ${chip('3s²')} ${chip('3p⁶')} ${chip('3d⁴',1,'hl')} ${chip('4s²',1,'hl')}</div>
+   <div class="lrow stp" data-k="1">El 3d aparece escrito <b>antes</b> que el 4s… pero se ha llenado el 4s y después parte del 3d.</div>
+   <div class="lrow stp" data-k="2">El orden en que se <b>escribe</b> da igual → <b class="txg">FUNDAMENTAL</b></div>
+   <div class="lrow stp" data-k="3"><span class="txr">✗ Error típico:</span> «está desordenada, así que es excitada».</div></div>`,
+  pasos:[{t:"Luz verde, y una trampa que cae mucho en los exámenes. Ejemplo resuelto 2a de tu libro: 1s², 2s², 2p⁶, 3s², 3p⁶, 3d⁴, 4s².",v:"Luz verde, y una trampa que cae mucho en los exámenes. Ejemplo resuelto 2a de tu libro: uno ese dos, dos ese dos, dos pe seis, tres ese dos, tres pe seis, tres de cuatro, cuatro ese dos."},
+         {t:"Está escrita agrupando por capas: el 3d aparece antes que el 4s. Pero fíjate en el llenado: el 4s está completo y el 3d tiene cuatro electrones. Se ha seguido el orden de energía.",v:"Está escrita agrupando por capas: el tres de aparece antes que el cuatro ese. Pero fíjate en el llenado: el cuatro ese está completo y el tres de tiene cuatro electrones. Se ha seguido el orden de energía."},
+         {t:"Así que es fundamental. El orden en que se escribe da igual: lo que importa es que cada electrón esté en el orbital de menor energía posible."},
+         {t:"El error típico es pensar: «está desordenada, entonces es excitada». No caigas."},
+         {q:{t:"Pausa. Actividad 27c del libro: 1s² 2s³ 2p⁶ 3s² 3p⁴. ¿Fundamental, excitada o prohibida?",op:["Prohibida","Excitada","Fundamental"],ok:0,v:"Pausa. Actividad 27 c del libro: uno ese dos, dos ese tres, dos pe seis, tres ese dos, tres pe cuatro. ¿Fundamental, excitada o prohibida?",
+           bien:"¡Bien! Luz roja: hay tres electrones en el 2s.",mal:"No. Empieza siempre por la luz roja: en el dos ese hay tres electrones, y caben dos. Es prohibida."}}]},
+ {vis:()=>`<div class="sema"><div class="luz r on">🔴</div><div class="luz y on">🟡</div><div class="luz g on">🟢</div></div><div class="lbox"><div class="lrow">1. ¿Rompe una regla? → prohibida · 2. ¿Alguien más arriba de lo necesario? → excitada · 3. Si no → fundamental</div></div>`,
+  pasos:[{t:"Resumen: primero la luz roja, ¿rompe una regla? Después la amarilla, ¿hay algún electrón más arriba de lo necesario? Si no, luz verde: fundamental. Y recuerda que el orden de escritura no importa. Quiz final."},
+         {q:{t:"Quiz 1 de 3. Actividad 6a: 1s² 2s² 2p⁶ 4s¹",op:["Excitada","Fundamental","Prohibida"],ok:0,v:"Quiz 1 de 3. Actividad 6 a: uno ese dos, dos ese dos, dos pe seis, cuatro ese uno.",bien:"¡Bien! Ese electrón debería estar en el 3s.",mal:"No. No rompe reglas, pero el electrón está en el cuatro ese cuando podría estar en el tres ese: excitada."}},
+         {q:{t:"Quiz 2 de 3. Actividad 6b: 1s² 2s² 2p⁷ 3s²",op:["Prohibida","Excitada","Fundamental"],ok:0,v:"Quiz 2 de 3. Actividad 6 b: uno ese dos, dos ese dos, dos pe siete, tres ese dos.",bien:"¡Exacto! En un subnivel p caben 6, no 7.",mal:"No. En el dos pe hay siete electrones y caben seis: rompe una regla, es prohibida."}},
+         {q:{t:"Quiz 3 de 3. Actividad 6c: 1s² 2s² 2p⁵",op:["Fundamental","Excitada","Prohibida"],ok:0,v:"Quiz 3 de 3. Actividad 6 c: uno ese dos, dos ese dos, dos pe cinco.",bien:"¡Muy bien! Es el flúor en su estado fundamental: todo en su sitio.",mal:"No. No rompe reglas y no hay ningún electrón por encima de un hueco: es el flúor en estado fundamental."}}]}
+]}
+];
+
+/* ---------- motor del reproductor ---------- */
+const VOZ={on:true,rate:1,voice:null,list:[]};
+function loadVoices(){ try{ const all=speechSynthesis.getVoices()||[]; VOZ.list=all.filter(v=>/^es/i.test(v.lang));
+  const pref=VOZ.list.find(v=>/es[-_]ES/i.test(v.lang)&&/(Google|Mónica|Monica|Paulina|Marisol|Helena|Laura|Lucia|Lucía|Enhanced|Premium|Natural)/i.test(v.name))||VOZ.list.find(v=>/es[-_]ES/i.test(v.lang))||VOZ.list[0]||null;
+  if(!VOZ.voice||!VOZ.list.includes(VOZ.voice)) VOZ.voice=pref; }catch(e){} }
+try{ if('speechSynthesis' in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; } else VOZ.on=false; }catch(e){ VOZ.on=false; }
+function splitSent(t){ return (t.match(/[^.!?…]+[.!?…]*\s*/g)||[t]).map(s=>s.trim()).filter(Boolean); }
+let PL=null; // estado del reproductor
+function speakSeq(text, onDone){ const token=PL.token; const parts=splitSent(text); let i=0;
+  const next=()=>{ if(token!==PL.token) return; if(i>=parts.length){ onDone(); return; } const p=parts[i++]; let fired=false;
+    const fin=()=>{ if(fired) return; fired=true; clearTimeout(PL.tm); if(token!==PL.token) return; PL.tm=setTimeout(next,180); };
+    if(VOZ.on && VOZ.voice!==undefined && 'speechSynthesis' in window){ try{ const u=new SpeechSynthesisUtterance(p); u.lang=(VOZ.voice&&VOZ.voice.lang)||'es-ES'; if(VOZ.voice) u.voice=VOZ.voice; u.rate=VOZ.rate; u.onend=fin; u.onerror=fin; speechSynthesis.speak(u);
+        PL.tm=setTimeout(fin, (p.length*95+2500)/VOZ.rate); }catch(e){ PL.tm=setTimeout(fin,(p.length*62+900)/VOZ.rate); } }
+    else PL.tm=setTimeout(fin,(p.length*62+900)/VOZ.rate); };
+  next(); }
+function stopSpeech(){ try{ speechSynthesis.cancel(); }catch(e){} if(PL) clearTimeout(PL.tm); }
+function flatSteps(L){ const a=[]; L.escenas.forEach((e,si)=>e.pasos.forEach((p,pi)=>a.push({si,pi,p}))); return a; }
+function lesson(id){ const L=LESSONS.find(x=>x.id===id); stopSpeech(); PL={L,steps:flatSteps(L),i:0,playing:false,token:0,tm:null,qres:[]};
+  render(`${topbar('',`<span class="tag t${L.idea}">Lección</span>`)}<h2>${L.icono} ${L.titulo}</h2><div class="muted">${L.sub} · unos 5-6 minutos</div>
+  <div class="card"><p>Una mini clase animada con voz. Lee y escucha a la vez. Cuando aparezca una <b>pausa</b>, el video se detiene hasta que respondas.</p>
+  ${('speechSynthesis' in window)?`<label class="small muted">Voz: <select id="vsel" class="sel">${VOZ.list.length?VOZ.list.map((v,i)=>`<option value="${i}" ${v===VOZ.voice?'selected':''}>${esc(v.name)} (${esc(v.lang)})</option>`).join(''):'<option>Voz del sistema</option>'}</select></label>`:'<p class="small muted">Este dispositivo no tiene voz: verás los subtítulos y avanzará solo.</p>'}
+  <button class="btn pri full" style="margin-top:12px" onclick="__lstart()">▶ Empezar la lección</button></div>`);
+  const vs=$('#vsel'); if(vs) vs.onchange=()=>{ VOZ.voice=VOZ.list[+vs.value]||VOZ.voice; };
+}
+window.__lstart=()=>{ PL.playing=true; drawStep(true); };
+function drawStep(speak){ const {L,steps,i}=PL; const cur=steps[i]; const sc=L.escenas[cur.si];
+  const kInScene=cur.pi; const prog=Math.round(i*100/steps.length);
+  const isQ=!!cur.p.q;
+  render(`${topbar('',`<span class="tag t${L.idea}">${L.icono} ${esc(L.titulo)}</span>`)}
+  <div class="player"><div class="stage" id="stage">${sc.vis()}</div>
+   <div class="caps" id="caps">${isQ?`<b>⏸ ${esc(cur.p.q.t)}</b>`:esc(cur.p.t)}</div>
+   ${isQ?`<div class="opts" id="qopts">${(cur.ord||(cur.ord=shuffle(cur.p.q.op.map((_,j)=>j)))).map(j=>`<button class="opt" data-j="${j}" onclick="__lq(${j})">${esc(cur.p.q.op[j])}</button>`).join('')}</div><div id="qfb"></div>`:''}
+   <div class="bar" style="margin:10px 0"><i style="width:${prog}%"></i></div>
+   <div class="pctl"><button class="btn" onclick="__lprev()" aria-label="Paso anterior">⏮</button>
+    <button class="btn pri" onclick="__ltog()" aria-label="${PL.playing?'Pausa':'Reproducir'}">${PL.playing?'⏸ Pausa':'▶ Seguir'}</button>
+    <button class="btn" onclick="__lnext()" aria-label="Paso siguiente">⏭</button>
+    <button class="btn" onclick="__lmute()" aria-label="Voz">${VOZ.on?'🔊':'🔇'}</button>
+    <button class="btn" onclick="__lrate()" aria-label="Velocidad">${VOZ.rate}×</button></div>
+   <div class="small muted center">Escena ${cur.si+1} de ${L.escenas.length}</div></div>`);
+  // mostrar elementos del paso actual (y anteriores) dentro de la escena
+  const stage=$('#stage'); const k=kInScene;
+  const apply=(sel,attr,cls)=>stage.querySelectorAll(sel).forEach(el=>{ const kk=+el.dataset[attr]; if(kk<k){ el.classList.add('nt',cls); } });
+  apply('.stp','k','on'); apply('[data-b]','b','on'); apply('[data-a]','a','go');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{ stage.querySelectorAll('.stp').forEach(el=>{ if(+el.dataset.k===k) el.classList.add('on'); });
+    stage.querySelectorAll('[data-b]').forEach(el=>{ if(+el.dataset.b===k) el.classList.add('on'); });
+    stage.querySelectorAll('[data-a]').forEach(el=>{ if(+el.dataset.a===k) el.classList.add('go'); }); }));
+  if(!speak||!PL.playing) return;
+  PL.token++;
+  if(isQ){ speakSeq(cur.p.q.v||cur.p.q.t, ()=>{}); return; }
+  speakSeq(cur.p.v||cur.p.t, ()=>{ if(PL.playing) advance(); });
+}
+function advance(){ if(PL.i<PL.steps.length-1){ PL.i++; drawStep(true); } else finishLesson(); }
+window.__lq=k=>{ const cur=PL.steps[PL.i]; const q=cur.p.q; const ok=k===q.ok; const btns=document.querySelectorAll('#qopts .opt');
+  btns.forEach(b=>{ const j=+b.dataset.j; b.disabled=true; if(j===q.ok) b.classList.add('good'); else if(j===k) b.classList.add('bad'); else b.classList.add('off'); });
+  if(cur.done===undefined){ cur.done=ok; PL.qres.push(ok); S.att.push({o:PL.L.obj,f:ok?1:0,c:'dudo',ref:'lec:'+PL.L.id+':'+PL.i,t:Date.now()}); save(); }
+  $('#qfb').innerHTML=`<div class="fb ${ok?'ok':'ko'}"><b>${ok?'¡Correcto!':'Te lo explico:'}</b>${esc(ok?q.bien:q.mal)}</div><button class="btn pri full" style="margin-top:10px" onclick="__lcont()">Seguir ▶</button>`;
+  stopSpeech(); PL.token++; if(PL.playing) speakSeq(ok?q.bien:q.mal, ()=>{});
+};
+window.__lcont=()=>{ stopSpeech(); PL.token++; PL.playing=true; advance(); };
+window.__ltog=()=>{ if(PL.playing){ PL.playing=false; stopSpeech(); PL.token++; drawStep(false); } else { PL.playing=true; drawStep(true); } };
+window.__lnext=()=>{ stopSpeech(); PL.token++; if(PL.steps[PL.i].p.q && PL.steps[PL.i].done===undefined) return; advance(); };
+window.__lprev=()=>{ stopSpeech(); PL.token++; if(PL.i>0) PL.i--; drawStep(true); };
+window.__lmute=()=>{ VOZ.on=!VOZ.on; stopSpeech(); PL.token++; drawStep(true); };
+window.__lrate=()=>{ VOZ.rate = VOZ.rate===1?1.15:(VOZ.rate===1.15?0.9:1); stopSpeech(); PL.token++; drawStep(true); };
+function finishLesson(){ stopSpeech(); PL.token++; const n=PL.qres.length, ok=PL.qres.filter(Boolean).length;
+  S.lec=S.lec||{}; S.lec[PL.L.id]={done:true,ok,n,t:Date.now()}; S.ses.push({t:Date.now(),k:PL.L.id}); save();
+  render(`${topbar('')}<div class="card center pop"><div class="big">🎬</div><h2>¡Lección terminada!</h2><p>${ok} de ${n} pausas y preguntas bien a la primera.</p>
+  <p class="small muted">Lo que falló ya cuenta en tu progreso. Puedes repetirla cuando quieras.</p><button class="btn pri full" onclick="home()">Volver al inicio →</button></div>`); }
+
 /* ---------- pantallas ---------- */
 function todayPlan(){ const t=new Date(); const iso=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
   const pend=[]; for(const d of D.plan){ if(d.fecha<=iso) for(const x of d.tareas) if(!done(x)) pend.push(x); }
   if(!pend.length){ const nx=D.plan.find(d=>d.fecha>iso); if(nx) return {pend:nx.tareas.filter(x=>!done(x)),label:'Adelanta: '+nx.dia}; const all=D.plan.flatMap(d=>d.tareas).filter(x=>!done(x)); return {pend:all,label:all.length?'Te queda':'¡Todo hecho!'}; }
   return {pend,label:'Hoy te toca'}; }
-function go(id){ if(id==='diag') return diag(); if(id==='jefe') return jefe(); if(id==='hoja') return hoja(); if(id==='repaso') return repaso(); return sala(id); }
+function go(id){ if(/^L\d/.test(id)) return lesson(id); if(id==='diag') return diag(); if(id==='jefe') return jefe(); if(id==='hoja') return hoja(); if(id==='repaso') return repaso(); return sala(id); }
 function home(){
   const tp=todayPlan(); const nBox=Object.keys(S.box).length;
-  render(`<h1>⚛️ Escape room del átomo</h1><div class="muted">Hola, ${D.alumna}. Química · unidad 1 · examen el viernes 11.</div>
+  render(`<h1>⚛️ Escape room del átomo</h1><div class="muted">Hola, ${D.alumna}. Química · unidad 1 · examen esta semana.</div>
   <div class="card">${ptable()}</div>
   <div class="card"><h3>📅 ${tp.label}</h3>${tp.pend.length?tp.pend.map(x=>`<button class="btn pri full" style="margin:6px 0" onclick="go('${x}')">${taskName(x)} →</button>`).join(''):'<div>¡Lo tienes todo hecho! Repasa tus errores o repite el Jefe.</div>'}
    <div class="small muted">Unos 15-20 minutos al día.</div></div>
-  <button class="btn full" onclick="ideas()">💡 Las 3 ideas madre (empieza por aquí)</button>
+  <h3 style="margin-top:18px">🎬 Lecciones con voz</h3>
+  ${LESSONS.map(l=>{ const st=S.lec&&S.lec[l.id]; return `<button class="room lesson" onclick="lesson('${l.id}')"><span class="ic" aria-hidden="true">${l.icono}</span><span><b>${l.titulo}</b><br><span class="small muted">${l.sub} · 5-6 min</span></span><span class="st">${st&&st.done?'✅ Vista':'▶ Ver'}</span></button>`; }).join('')}
+  <button class="btn full" style="margin-top:8px" onclick="ideas()">💡 Las 3 ideas madre</button>
   <h3 style="margin-top:18px">Las salas</h3>
   ${D.salas.map(s=>{ const st=S.salas[s.id]; const lab = st&&st.done?'🔓 Abierta':(D.diag.every(d=>S.diag[d.id])?(salaMode(s.id)==='exprés'?'⚡ Exprés':'🔒 Completa'):'🔒'); return `<button class="room" onclick="sala('${s.id}')"><span class="ic" aria-hidden="true">${s.icono}</span><span><b>${s.nombre}</b><br><span class="small muted">${s.sub}</span> <span class="tag t${s.idea}">Idea ${s.idea}</span></span><span class="st">${lab}</span></button>`; }).join('')}
   <div class="grid2" style="margin-top:10px">
@@ -767,6 +1100,7 @@ function parteText(){
   s+=`\n⚠️ Le cuesta: ${ko.length?ko.join('; '):'nada por ahora'}`;
   if(mid.length) s+=`\n🔄 En proceso: ${mid.join('; ')}`;
   if(segMal) s+=`\n❗ Errores en los que estaba segura: ${segMal} (son los más importantes de repasar)`;
+  s+=`\n🎬 Lecciones vistas: ${LESSONS.filter(l=>S.lec&&S.lec[l.id]&&S.lec[l.id].done).map(l=>l.titulo).join('; ')||'ninguna todavía'}`;
   s+=`\n🔁 Errores pendientes de repaso: ${Object.keys(S.box).length}`;
   if(jf!==null) s+=`\n👑 Último simulacro: ${fmtN(jf)}/10`;
   const tom=localISO(new Date(Date.now()+864e5));
@@ -784,7 +1118,7 @@ function panel(){
   window.__copy=()=>{ try{ navigator.clipboard.writeText(txt).then(()=>{$('#cp').textContent='Copiado ✓';},()=>{$('#cp').textContent='No se pudo copiar: mantén pulsado el texto.';}); }catch(e){ $('#cp').textContent='No se pudo copiar: mantén pulsado el texto.'; } };
 }
 let resetArm=false;
-function confirmReset(){ if(!resetArm){ resetArm=true; const b=document.querySelector('details .btn'); if(b) b.textContent='Pulsa otra vez para confirmar'; return false; } S={diag:{},salas:{},att:[],box:{},jefe:[],hoja:false,ses:[]}; save(); resetArm=false; return true; }
+function confirmReset(){ if(!resetArm){ resetArm=true; const b=document.querySelector('details .btn'); if(b) b.textContent='Pulsa otra vez para confirmar'; return false; } S={diag:{},salas:{},att:[],box:{},jefe:[],hoja:false,ses:[],lec:{}}; save(); resetArm=false; return true; }
 
 /* exponer para pruebas */
 window.__T={G,config,abbr,place,unpaired,genChain,trend,D,needed,REASONS};
